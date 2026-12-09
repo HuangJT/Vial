@@ -1,0 +1,38 @@
+# 依赖
+node_modules/
+.pnp
+.pnp.js
+
+# 构建产物
+dist/
+build/
+out/
+.cache/
+*.tsbuildinfo
+
+# 密钥与本地状态（绝不入库）
+.credlink/
+.credlink-keys/
+*.key
+*.pem
+.env
+.env.*
+!.env.example
+
+# 测试产物
+coverage/
+.tmp/
+tmp-*/
+*.log
+npm-debug.log*
+
+# 编辑器
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# 浏览器自动化
+.playwright/
+chrome-profile/

@@ -1,0 +1,13 @@
+{
+  "name": "vial",
+  "version": "0.1.0",
+  "private": true,
+  "description": "把密码装进瓶里，不留在聊天里 —— 无服务端的凭据安全交接",
+  "license": "MIT",
+  "type": "module",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "page": "node skill/scripts/credlink.mjs page --out ./site/vial.html",
+    "test": "node tests/run.mjs"
+  }
+}
