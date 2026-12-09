@@ -1,0 +1,314 @@
+/**
+ * Vial 端到端测试 —— 用 ego-browser 驱动真实浏览器
+ *
+ * 运行：ego-browser nodejs -e "await import('file:///C:/.../vial/tests/e2e-ego.mjs')"
+ *
+ * 注意（ego 约定）：
+ *  - 脚本运行在 Node.js，不是页面里；浏览器端 JS 必须放进 page.evaluate()
+ *  - 不继承 shell 环境变量、不在 shell 的 cwd，所以全部用绝对路径
+ *  - 每个 page.evaluate 的回调里不能引用外部变量，需要传参
+ */
+import http from 'node:http';
+import os from 'node:os';
+import fs from 'node:fs/promises';
+
+const ROOT = require('node:path').resolve(require('node:path').dirname(require('node:url').fileURLToPath(require('node:url').pathToFileURL(__filename).href)), '..');
+const PAGE_FILE = `${ROOT}/site/app.html`;
+const PASS = 'Tq7#vK2mXp4!';
+const PORT = 8793;
+
+let fail = 0;
+const results = [];
+const ok = (c, m) => {
+  results.push((c ? '  ✅ ' : '  ❌ ') + m);
+  if (!c) fail++;
+  console.log((c ? '  OK   ' : '  FAIL ') + m);
+};
+
+/* ---------------------------------------------------------- 本地服务 */
+
+const html = await fs.readFile(PAGE_FILE, 'utf8');
+const server = http.createServer((req, res) => {
+  res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+  res.end(html);
+});
+await new Promise((r) => server.listen(PORT, '0.0.0.0', r));
+const lanIp = Object.values(os.networkInterfaces())
+  .flat()
+  .find((i) => i && i.family === 'IPv4' && !i.internal)?.address;
+
+const BASE = `http://127.0.0.1:${PORT}/app.html`;
+const INSECURE = lanIp ? `http://${lanIp}:${PORT}/app.html` : null;
+
+/* ------------------------------------------------------------ 工具 */
+
+async function installAlertHook(page) {
+  await page.evaluate(() => {
+    window.__alerts = [];
+    window.alert = (m) => {
+      window.__alerts.push(String(m));
+    };
+  });
+}
+
+async function pollValue(page, expr, timeout = 30000) {
+  const start = Date.now();
+  while (Date.now() - start < timeout) {
+    const v = await page.evaluate(expr);
+    if (v) return v;
+    await page.waitForTimeout(120);
+  }
+  return null;
+}
+
+/* ------------------------------------------------------------ 主流程 */
+
+const task = await taskSpace('vial-e2e');
+const page = task.page('p1');
+console.log('task space:', task.spaceId, 'page:', page.label);
+
+/* 1. 安全断言（静态） */
+console.log('\n■ 1. 构建产物安全断言');
+const refs = [...html.matchAll(/(?:src|href)\s*=\s*["']([^"']+)["']/g)].map((m) => m[1]);
+ok(refs.length === 0, '零外链资源（src/href 为 0）' + (refs.length ? ' → ' + refs.join(', ') : ''));
+ok(/connect-src 'none'/.test(html), "CSP connect-src 'none'");
+ok(/default-src 'none'/.test(html), "CSP default-src 'none'");
+ok(!/\bfetch\(|XMLHttpRequest|sendBeacon|new Image\(|importScripts/.test(html), '无任何网络调用');
+ok(html.includes('VialCore'), '密码学核心已内联');
+ok(!html.includes('/*__VIAL_'), '构建占位符已全部替换');
+ok(!/linear-gradient|radial-gradient/i.test(html), '无渐变');
+ok(!/box-shadow:\s*(?!none)/i.test(html), '无重阴影');
+
+/* 2. 口令规则 */
+console.log('\n■ 2. 口令规则与一致性校验');
+for (const weak of ['abc12345', 'Abcdefgh', 'Abcdef1', 'Abcdefg1']) {
+  await page.goto(BASE);
+  await installAlertHook(page);
+  await page.fill('#c_pass', weak);
+  await page.fill('#c_pass2', weak);
+  await page.fill('#c_label', 'x');
+  await page.click('#c_create');
+  await page.waitForTimeout(500);
+  const r = await page.evaluate(() => ({ alert: (window.__alerts || [])[0] || null, out: document.getElementById('c_outCode').value || '' }));
+  ok(!r.out && !!r.alert, `"${weak}" 被拒 → ${(r.alert || '').slice(0, 44)}`);
+}
+
+await page.goto(BASE);
+await installAlertHook(page);
+await page.fill('#c_pass', PASS);
+await page.fill('#c_pass2', 'Tq7#vK2mXp4?');
+await page.fill('#c_label', 'x');
+await page.click('#c_create');
+await page.waitForTimeout(400);
+const mm = await page.evaluate(() => (window.__alerts || [])[0] || null);
+ok(/不一致/.test(mm || ''), '两次口令不一致被拦');
+
+/* 3. 三角色全流程 */
+console.log('\n■ 3. 三角色全流程（索取 → 填写 → 查看）');
+await page.goto(BASE);
+await installAlertHook(page);
+await page.fill('#c_pass', PASS);
+await page.fill('#c_pass2', PASS);
+await page.fill('#c_label', '排查订单同步异常');
+await page.fill('#c_requester', '张工 · 技术支持');
+await page.fill('#c_note', '仅用于查看日志');
+await page.fill('#c_ttl', '120');
+await page.click('#c_create');
+
+const code = await pollValue(page, () => document.getElementById('c_outCode').value);
+ok(!!code && code.startsWith('clr1.'), `① 生成请求码（${code ? code.length : 0} 字符）`);
+ok(!!code && !code.includes(PASS), '请求码不含口令明文');
+
+await page.goto(`${BASE}#r=${code}`);
+await installAlertHook(page);
+await page.waitForSelector('#f_account', { timeout: 15000 });
+const meta = await page.evaluate(() => document.getElementById('rLabel').textContent + ' | ' + document.getElementById('rRequester').textContent);
+await page.fill('#f_system', 'https://web.qinsilk.com/is/admin/');
+await page.fill('#f_account', 'demo_customer_a');
+await page.fill('#f_password', 'P@ssw0rd-测试-123');
+await page.fill('#f_password_confirm', 'P@ssw0rd-测试-123');
+await page.fill('#f_note', '临时只读账号');
+await page.click('#f_submit');
+
+const token = await pollValue(page, () => document.getElementById('f_outCode').value);
+ok(!!token && token.startsWith('cl2.'), `② 生成回传码（${token ? token.length : 0} 字符）`);
+ok(!!token && !token.includes('demo_customer_a') && !token.includes('P@ssw0rd'), '回传码不含明文账号密码');
+ok(/排查订单同步异常/.test(meta), '填写页显示用途与请求方');
+
+async function tryView(pass) {
+  await page.goto(`${BASE}#c=${token}`);
+  await installAlertHook(page);
+  await page.waitForSelector('#v_pass', { timeout: 15000 });
+  await page.fill('#v_pass', pass);
+  await page.click('#v_btn');
+  const start = Date.now();
+  while (Date.now() - start < 30000) {
+    const r = await page.evaluate(() => {
+      const box = document.getElementById('v_box');
+      if (!box.classList.contains('hide')) {
+        return {
+          ok: true,
+          acc: document.getElementById('v_account').textContent,
+          pwd: document.getElementById('v_password').textContent,
+          label: document.getElementById('v_label').textContent,
+          sys: document.getElementById('v_system').textContent,
+          note: document.getElementById('v_note').textContent
+        };
+      }
+      const e = document.getElementById('v_err');
+      if (!e.classList.contains('hide') && e.textContent) return { ok: false, err: e.textContent };
+      return null;
+    });
+    if (r) return r;
+    await page.waitForTimeout(150);
+  }
+  return { ok: false, err: 'TIMEOUT' };
+}
+
+const s3 = await tryView(PASS);
+ok(s3.ok, '③ 正确口令解密成功' + (s3.ok ? '' : ' → ' + s3.err));
+if (s3.ok) {
+  ok(s3.acc === 'demo_customer_a', '账号还原');
+  ok(s3.pwd === 'P@ssw0rd-测试-123', '密码还原（含中文）');
+  ok(s3.label === '排查订单同步异常', '用途可见');
+  ok(s3.sys === 'https://web.qinsilk.com/is/admin/', '系统可见');
+  ok(s3.note === '临时只读账号', '备注可见');
+}
+
+/* 4. 错误口令与篡改 */
+console.log('\n■ 4. 错误口令与令牌篡改');
+const s4 = await tryView('WrongPass#9');
+ok(!s4.ok && /口令不正确/.test(s4.err || ''), '错误口令被拒');
+
+const parts = token.split('.');
+parts[10] = parts[10].slice(0, 5) + (parts[10][5] === 'A' ? 'B' : 'A') + parts[10].slice(6);
+const tampered = parts.join('.');
+await page.goto(`${BASE}#c=${tampered}`);
+await installAlertHook(page);
+await page.waitForSelector('#v_pass', { timeout: 15000 });
+await page.fill('#v_pass', PASS);
+await page.click('#v_btn');
+await page.waitForTimeout(2500);
+const s5 = await page.evaluate(() => {
+  const e = document.getElementById('v_err');
+  return { err: !e.classList.contains('hide') ? e.textContent : null, shown: !document.getElementById('v_box').classList.contains('hide') };
+});
+ok(!s5.shown && !!s5.err, '篡改后无法解密 → ' + (s5.err || '').slice(0, 40));
+
+/* 5. 手动粘贴 + 标签页内换链接 */
+console.log('\n■ 5. 手动粘贴与标签页内换链接');
+await page.goto(BASE);
+await installAlertHook(page);
+await page.click('#tab-fill');
+await page.fill('#reqPaste', code);
+await page.click('#reqLoad');
+await page.waitForSelector('#f_account', { timeout: 15000 });
+const s6 = await page.evaluate(() => document.getElementById('rLabel').textContent);
+ok(s6 === '排查订单同步异常', '手动粘贴请求码可载入');
+
+await page.goto(BASE);
+await installAlertHook(page);
+await page.click('#tab-view');
+await page.fill('#v_paste', token);
+await page.click('#v_load');
+await page.waitForSelector('#v_pass', { timeout: 15000 });
+ok(true, '手动粘贴回传码可进入口令输入');
+
+await page.goto(BASE);
+await installAlertHook(page);
+const before = await page.evaluate(() => !document.getElementById('sec-create').classList.contains('hide'));
+await page.evaluate((c) => {
+  location.hash = 'r=' + c;
+}, code);
+await page.waitForSelector('#f_account', { timeout: 15000 });
+const s8 = await page.evaluate(() => ({
+  after: !document.getElementById('sec-fill').classList.contains('hide'),
+  hashCleaned: location.hash === ''
+}));
+ok(before && s8.after, '标签页内换链接会自动复位并重新路由');
+ok(s8.hashCleaned, '读取后已抹除地址栏片段');
+
+/* 6. 非安全上下文 */
+console.log('\n■ 6. 非安全上下文（按钮必须有响应）');
+if (!INSECURE) {
+  console.log('  ⚠️  未找到局域网 IP，跳过');
+} else {
+  await page.goto(INSECURE);
+  await installAlertHook(page);
+  const r = await page.evaluate(async () => {
+    const $ = (id) => document.getElementById(id);
+    const out = { secure: window.isSecureContext, subtle: !!(window.crypto && window.crypto.subtle) };
+    out.bootWarnHidden = $('bootWarn').classList.contains('hide');
+    out.diagShown = !$('diagBox').classList.contains('hide');
+    $('tab-fill').click();
+    out.tabWorks = !$('sec-fill').classList.contains('hide');
+    $('tab-create').click();
+    $('c_pass').value = 'Tq7#vK2mXp4!';
+    $('c_pass').dispatchEvent(new Event('input'));
+    $('c_pass2').value = 'Tq7#vK2mXp4!';
+    $('c_label').value = 'x';
+    $('c_create').click();
+    await new Promise((res) => setTimeout(res, 500));
+    out.alert = (window.__alerts || [])[0] || null;
+    out.noToken = !$('c_outCode').value;
+    $('diagCopy').click();
+    await new Promise((res) => setTimeout(res, 200));
+    out.diagHint = $('diagHint').textContent;
+    return out;
+  });
+  console.log(`     isSecureContext=${r.secure} crypto.subtle=${r.subtle}`);
+  ok(r.bootWarnHidden, '脚本已运行（静态提示已撤掉）');
+  ok(r.diagShown, '自动显示诊断卡片');
+  ok(r.tabWorks, '标签按钮可切换（不再无响应）');
+  ok(/Web Crypto/.test(r.alert || '') && /双击/.test(r.alert || ''), '点加密按钮弹出明确指引');
+  ok(r.noToken, '不会静默产出错误内容');
+  ok(/已复制|已为您选中|手动选中/.test(r.diagHint || ''), '复制诊断信息有兜底');
+}
+
+/* 7. 移动端 375px 审计 */
+console.log('\n■ 7. 移动端 375px 审计');
+await page.cdp('Emulation.setDeviceMetricsOverride', { width: 375, height: 812, deviceScaleFactor: 2, mobile: true });
+const AUDIT = `(() => {
+  const res = { innerW: window.innerWidth, scrollW: document.documentElement.scrollWidth, overflow: false, smallTargets: [], smallInputs: [], wide: [] };
+  res.overflow = res.scrollW > res.innerW + 1;
+  document.querySelectorAll('button, a[href], [role="button"], input[type="checkbox"], summary').forEach((el) => {
+    const r = el.getBoundingClientRect();
+    if (r.width === 0 && r.height === 0) return;
+    if (r.height < 43 || r.width < 43) res.smallTargets.push((el.textContent || el.tagName).trim().slice(0, 16) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height));
+  });
+  document.querySelectorAll('input, textarea, select').forEach((el) => {
+    const fs = parseFloat(getComputedStyle(el).fontSize);
+    if (fs < 15.5) res.smallInputs.push((el.name || el.id || el.type || 'input') + ' ' + fs + 'px');
+  });
+  document.querySelectorAll('*').forEach((el) => {
+    const r = el.getBoundingClientRect();
+    if (r.width > res.innerW + 2 && r.height > 0) res.wide.push(el.tagName + '.' + String(el.className || '').slice(0, 24) + ' ' + Math.round(r.width));
+  });
+  return res;
+})()`;
+for (const tab of ['create', 'fill', 'view']) {
+  await page.goto(BASE);
+  await installAlertHook(page);
+  await page.click('#tab-' + tab);
+  await page.waitForTimeout(300);
+  const a = await page.evaluate(AUDIT);
+  ok(!a.overflow, `${tab} 无横向溢出（${a.scrollW}px）`);
+  ok(a.smallTargets.length === 0, `${tab} 触控区 ≥44px` + (a.smallTargets.length ? ' → ' + a.smallTargets.slice(0, 3).join('; ') : ''));
+  ok(a.smallInputs.length === 0, `${tab} 输入框 ≥16px` + (a.smallInputs.length ? ' → ' + a.smallInputs.slice(0, 3).join('; ') : ''));
+  ok(a.wide.length === 0, `${tab} 无超宽元素` + (a.wide.length ? ' → ' + a.wide.slice(0, 3).join('; ') : ''));
+}
+await page.cdp('Emulation.clearDeviceMetricsOverride');
+
+/* 8. 运行时健康 */
+console.log('\n■ 8. 运行时健康');
+const errs = await page.events().catch(() => []);
+const exceptions = (errs || []).filter((e) => e.type === 'exception' || e.method === 'Runtime.exceptionThrown');
+ok(exceptions.length === 0, '无未捕获异常' + (exceptions.length ? ' → ' + JSON.stringify(exceptions[0]).slice(0, 120) : ''));
+
+server.close();
+await task.finish({ keep: false }).catch(() => {});
+
+console.log('\n================ 汇总 ================');
+console.log(results.join('\n'));
+console.log(fail ? `\n❌ 共 ${fail} 项未通过` : '\n✅ 全部通过');
+if (fail) throw new Error(`${fail} 项未通过`);

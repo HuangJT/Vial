@@ -1,0 +1,656 @@
+/**
+ * Vial 功能页逻辑：① 索取密码 ② 填写凭据 ③ 查看凭据
+ *
+ * 约定：
+ *  - 页面零外链、零网络请求（CSP connect-src 'none'）
+ *  - 任何环境下按钮都不得「点了没反应」：缺 Web Crypto 时给出明确指引
+ *  - 剪贴板 API 在非安全上下文不可用，必须有「选中源文本框」兜底
+ */
+(function () {
+  'use strict';
+
+  const Core = window.VialCore;
+  const $ = (id) => document.getElementById(id);
+  const show = (id) => $(id).classList.remove('hide');
+  const hide = (id) => $(id).classList.add('hide');
+
+  const DEFAULT_FIELDS = ['system', 'account', 'password', 'note'];
+  const state = { mode: 'create', cfg: null, req: null, token: null, v1: false, lastPayload: null };
+  let inputs = {};
+
+  /* ------------------------------------------------------------ 环境诊断 */
+
+  // 脚本一旦跑起来就撤掉「脚本没运行」的静态提示
+  hide('bootWarn');
+
+  const diag = {
+    secure: window.isSecureContext === true,
+    subtle: !!(window.crypto && window.crypto.subtle),
+    inFrame: (() => {
+      try {
+        return window.top !== window.self;
+      } catch (e) {
+        return true;
+      }
+    })(),
+    protocol: location.protocol,
+    origin: (() => {
+      try {
+        return location.origin;
+      } catch (e) {
+        return '(不可用)';
+      }
+    })(),
+    ua: navigator.userAgent
+  };
+  state.noCrypto = !diag.subtle;
+
+  function diagText() {
+    return [
+      'Vial 环境诊断',
+      'isSecureContext : ' + diag.secure,
+      'crypto.subtle   : ' + diag.subtle,
+      'in iframe       : ' + diag.inFrame,
+      'protocol        : ' + diag.protocol,
+      'origin          : ' + diag.origin,
+      'userAgent       : ' + diag.ua
+    ].join('\n');
+  }
+
+  function renderDiag() {
+    const rows = [
+      ['安全上下文', diag.secure ? '是' : '否（这就是按钮无响应的原因）'],
+      ['加密能力', diag.subtle ? '可用' : '被浏览器禁用'],
+      ['被嵌入预览', diag.inFrame ? '是（iframe）' : '否'],
+      ['协议', diag.protocol],
+      ['来源', diag.origin],
+      ['浏览器', diag.ua]
+    ];
+    const dl = $('diagList');
+    dl.textContent = '';
+    rows.forEach((r) => {
+      const dt = document.createElement('dt');
+      dt.textContent = r[0];
+      const dd = document.createElement('dd');
+      dd.textContent = r[1];
+      dl.appendChild(dt);
+      dl.appendChild(dd);
+    });
+    $('diagOut').value = diagText();
+    show('diagBox');
+  }
+
+  /** 加密动作统一守卫：没有 Web Crypto 时给出明确指引，而不是静默失败 */
+  function cryptoGuard() {
+    if (!state.noCrypto) return false;
+    alert(
+      '当前环境无法使用浏览器的加密能力（Web Crypto），所以无法加密或解密。\n\n' +
+        '原因：页面运行在非安全上下文中（isSecureContext=' +
+        diag.secure +
+        (diag.inFrame ? '，且被嵌入在预览面板/iframe 内' : '') +
+        '）。\n\n' +
+        '解决办法：把这个文件下载到本地，双击用 Chrome / Edge 打开；' +
+        '或用浏览器访问 http://127.0.0.1:端口/vial.html。'
+    );
+    renderDiag();
+    return true;
+  }
+
+  /* ---------------------------------------------------------------- 工具 */
+
+  function currentBase() {
+    if (location.protocol === 'http:' || location.protocol === 'https:') {
+      return location.origin + location.pathname;
+    }
+    return '';
+  }
+
+  /**
+   * 复制文本。剪贴板 API 在非安全上下文不可用，因此提供「选中源文本框」兜底，
+   * 保证任何环境下用户都能手动复制，而不是只看到一句「复制失败」。
+   */
+  function copyText(text, hintId, okMsg, sourceId) {
+    const hint = $(hintId);
+    function fallback() {
+      let ok = false;
+      const target = sourceId ? $(sourceId) : null;
+      let temp = null;
+      if (target) {
+        target.focus();
+        try {
+          target.select();
+        } catch (e) {}
+      } else {
+        temp = document.createElement('textarea');
+        temp.value = text;
+        temp.style.position = 'fixed';
+        temp.style.opacity = '0';
+        document.body.appendChild(temp);
+        temp.focus();
+        temp.select();
+      }
+      try {
+        ok = document.execCommand('copy');
+      } catch (e) {
+        ok = false;
+      }
+      if (temp) document.body.removeChild(temp);
+      if (ok) hint.textContent = okMsg;
+      else if (target) hint.textContent = '当前环境限制自动复制，已为您选中上面的文本框，请按 Ctrl / ⌘ + C 复制。';
+      else hint.textContent = '当前环境限制自动复制，请手动选中页面上的对应文本后按 Ctrl / ⌘ + C 复制。';
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(
+        () => {
+          hint.textContent = okMsg;
+        },
+        fallback
+      );
+    } else fallback();
+  }
+
+  function fatal(msg) {
+    $('errBox').textContent = msg;
+    show('errBox');
+  }
+
+  /* ------------------------------------------------------------ 模式切换 */
+
+  function setMode(m) {
+    state.mode = m;
+    ['create', 'fill', 'view'].forEach((k) => {
+      $('tab-' + k).setAttribute('aria-selected', k === m ? 'true' : 'false');
+      $('sec-' + k).classList.toggle('hide', k !== m);
+    });
+  }
+  $('tab-create').onclick = () => setMode('create');
+  $('tab-fill').onclick = () => setMode('fill');
+  $('tab-view').onclick = () => setMode('view');
+
+  /* -------------------------------------------------------- ① 索取密码 */
+
+  function renderRules(p) {
+    const checks = [
+      ['至少 8 位', p.length >= 8],
+      ['包含数字', /[0-9]/.test(p)],
+      ['包含小写字母', /[a-z]/.test(p)],
+      ['包含大写字母', /[A-Z]/.test(p)],
+      ['包含特殊字符（如 !@#$%^&*）', /[^A-Za-z0-9\s]/.test(p)]
+    ];
+    const box = $('c_rules');
+    box.textContent = '';
+    checks.forEach((c) => {
+      const d = document.createElement('div');
+      d.className = c[1] ? 'on' : '';
+      d.textContent = (c[1] ? '✓ ' : '✗ ') + c[0];
+      box.appendChild(d);
+    });
+  }
+
+  function onPassInput() {
+    const p = $('c_pass').value;
+    renderRules(p);
+    if (!p) {
+      $('c_strength').textContent = '尚未输入口令';
+      $('c_bar').style.width = '0';
+      return;
+    }
+    const s = Core.passphraseStrength(p);
+    const v = Core.validatePassphrase(p);
+    $('c_strength').textContent =
+      '强度：' +
+      s.level +
+      '（约 ' +
+      s.bits +
+      ' bit）' +
+      (v.ok ? '' : ' · 尚未满足全部规则') +
+      (s.bits < 55 ? ' · 偏弱，建议 12 位以上或点「随机生成」' : '');
+    $('c_bar').style.width = Math.min(100, Math.round(s.bits / 1.1)) + '%';
+  }
+  $('c_pass').oninput = onPassInput;
+
+  $('c_gen').onclick = () => {
+    const p = Core.generatePassphrase(16);
+    $('c_pass').value = p;
+    $('c_pass2').value = p;
+    onPassInput();
+    $('c_strength').textContent = '已生成 16 位随机口令，请务必复制保存（见下方按钮）。';
+  };
+
+  $('c_show').onclick = () => {
+    const isPwd = $('c_pass').type === 'password';
+    $('c_pass').type = isPwd ? 'text' : 'password';
+    $('c_pass2').type = $('c_pass').type;
+    $('c_show').textContent = isPwd ? '隐藏' : '显示';
+  };
+
+  $('c_base').value = currentBase();
+
+  $('c_create').onclick = async () => {
+    if (cryptoGuard()) return;
+    const pass = $('c_pass').value;
+    const v = Core.validatePassphrase(pass);
+    if (!v.ok) {
+      alert('口令不符合要求：' + v.errors.join('、'));
+      $('c_pass').focus();
+      return;
+    }
+    if (pass !== $('c_pass2').value) {
+      alert('两次输入的口令不一致，请检查。');
+      $('c_pass2').focus();
+      return;
+    }
+    const label = $('c_label').value.trim();
+    if (!label) {
+      alert('请填写用途，对方需要知道为什么索要密码。');
+      $('c_label').focus();
+      return;
+    }
+    const ttl = Number($('c_ttl').value) || 60;
+    if (ttl <= 0 || ttl > 43200) {
+      alert('有效期需在 1 ~ 43200 分钟之间。');
+      return;
+    }
+
+    const btn = $('c_create');
+    btn.disabled = true;
+    btn.textContent = '正在派生密钥（PBKDF2 60 万次，约需 1 秒）…';
+    try {
+      const req = await Core.createRequest({
+        passphrase: pass,
+        rid: Core.b64u(Core._rand(10)),
+        label,
+        requester: $('c_requester').value.trim(),
+        note: $('c_note').value.trim(),
+        exp: Date.now() + ttl * 60000,
+        fields: DEFAULT_FIELDS
+      });
+      const code = Core.encodeRequest(req);
+      const base = ($('c_base').value.trim() || '').replace(/#.*$/, '');
+      const link = base ? base + '#r=' + code : '';
+      $('c_outLink').value = link || '（未填写页面地址，无法生成可点击链接——请把本页面文件连同下方请求码一起发给对方）';
+      $('c_outCode').value = code;
+      $('c_hint').textContent = link
+        ? '把「请求链接」发给对方即可。'
+        : '请把本页面文件和「请求码」一起发给对方，对方打开后粘贴请求码。';
+      show('c_result');
+      try {
+        $('c_result').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } catch (e) {}
+    } catch (e) {
+      alert('生成失败：' + (e && e.message ? e.message : e));
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '生成索取链接';
+    }
+  };
+
+  $('c_copyLink').onclick = () => {
+    const v = $('c_outLink').value;
+    if (v.indexOf('http') !== 0) {
+      $('c_hint').textContent = '没有可复制的链接，请改用「复制请求码」。';
+      return;
+    }
+    copyText(v, 'c_hint', '✅ 已复制请求链接。', 'c_outLink');
+  };
+  $('c_copyCode').onclick = () => copyText($('c_outCode').value, 'c_hint', '✅ 已复制请求码。', 'c_outCode');
+  $('c_copyPass').onclick = () =>
+    copyText($('c_pass').value, 'c_hint', '✅ 已复制口令，请存进密码管理器，不要发给别人。', 'c_pass');
+
+  /* -------------------------------------------------------- ② 填写凭据 */
+
+  const DEFS = {
+    system: { label: '系统 / 网址（可选）', type: 'text', required: false, ph: '例如：https://admin.example.com' },
+    account: { label: '账号', type: 'text', required: true, ph: '输入登录账号或邮箱' },
+    password: { label: '密码', type: 'password', required: true, confirm: true, ph: '' },
+    note: { label: '备注（可选）', type: 'textarea', required: false, ph: '' }
+  };
+
+  function buildForm(fieldNames) {
+    const box = $('fields');
+    box.textContent = '';
+    inputs = {};
+    fieldNames.forEach((name) => {
+      const d = DEFS[name];
+      if (!d) return;
+      const label = document.createElement('label');
+      label.textContent = d.label + (d.required ? ' *' : '');
+      box.appendChild(label);
+      if (d.type === 'textarea') {
+        const ta = document.createElement('textarea');
+        ta.id = 'f_' + name;
+        if (d.ph) ta.placeholder = d.ph;
+        box.appendChild(ta);
+        inputs[name] = ta;
+        return;
+      }
+      const row = document.createElement('div');
+      row.className = 'row';
+      const inp = document.createElement('input');
+      inp.type = d.type;
+      inp.id = 'f_' + name;
+      inp.autocomplete = 'off';
+      inp.spellcheck = false;
+      if (d.ph) inp.placeholder = d.ph;
+      row.appendChild(inp);
+      inputs[name] = inp;
+      if (d.confirm) {
+        const toggle = document.createElement('button');
+        toggle.type = 'button';
+        toggle.textContent = '显示';
+        toggle.onclick = () => {
+          const isPwd = inp.type === 'password';
+          inp.type = isPwd ? 'text' : 'password';
+          toggle.textContent = isPwd ? '隐藏' : '显示';
+        };
+        row.appendChild(toggle);
+      }
+      box.appendChild(row);
+      if (d.confirm) {
+        const l2 = document.createElement('label');
+        l2.textContent = '再输入一次密码 *';
+        box.appendChild(l2);
+        const inp2 = document.createElement('input');
+        inp2.type = 'password';
+        inp2.id = 'f_' + name + '_confirm';
+        inp2.autocomplete = 'off';
+        box.appendChild(inp2);
+        inputs[name + '_confirm'] = inp2;
+      }
+    });
+  }
+
+  function showRequestInfo(req) {
+    $('rRequester').textContent = req.requester || '（未填写）';
+    $('rLabel').textContent = req.label || '（未填写）';
+    $('rNote').textContent = req.note || '（无）';
+    $('rFp').textContent = req.fp || '—';
+    const expired = Date.now() > Number(req.exp);
+    $('rExp').textContent = new Date(Number(req.exp)).toLocaleString() + (expired ? '（已过期）' : '');
+    show('reqBox');
+  }
+
+  function loadRequestV2(text) {
+    let req;
+    try {
+      req = Core.decodeRequest(text);
+    } catch (e) {
+      $('reqPasteHint').textContent = '❌ ' + e.message;
+      return;
+    }
+    state.req = req;
+    state.v1 = false;
+    hide('reqPasteBox');
+    showRequestInfo(req);
+    buildForm(req.fields && req.fields.length ? req.fields : DEFAULT_FIELDS);
+    if (Date.now() > Number(req.exp)) {
+      $('reqPasteHint').textContent = '该请求已过期，请向对方索取新的链接。';
+      show('reqPasteBox');
+      return;
+    }
+    show('formBox');
+  }
+
+  $('reqLoad').onclick = () => {
+    const t = $('reqPaste').value.trim();
+    if (!t) {
+      $('reqPasteHint').textContent = '请先粘贴请求链接或请求码。';
+      return;
+    }
+    loadRequestV2(t);
+  };
+
+  $('f_submit').onclick = async () => {
+    if (cryptoGuard()) return;
+    if (!state.v1 && !state.req) {
+      alert('请先载入请求。');
+      return;
+    }
+    const fieldNames = state.v1
+      ? state.cfg.fields && state.cfg.fields.length
+        ? state.cfg.fields
+        : DEFAULT_FIELDS
+      : state.req.fields && state.req.fields.length
+        ? state.req.fields
+        : DEFAULT_FIELDS;
+
+    const payload = { v: state.v1 ? 1 : 2, rid: state.v1 ? state.cfg.rid : state.req.rid, client_ts: Date.now() };
+    if (!state.v1) {
+      payload.label = state.req.label;
+      payload.requester = state.req.requester;
+      payload.req_note = state.req.note;
+    }
+    for (const n of fieldNames) {
+      if (!inputs[n]) continue;
+      const v = inputs[n].value;
+      if (DEFS[n] && DEFS[n].required && !v) {
+        alert('请填写：' + DEFS[n].label);
+        inputs[n].focus();
+        return;
+      }
+      payload[n] = v;
+    }
+    if (inputs.password_confirm && inputs.password_confirm.value !== payload.password) {
+      alert('两次输入的密码不一致，请检查。');
+      inputs.password_confirm.focus();
+      return;
+    }
+
+    const btn = $('f_submit');
+    btn.disabled = true;
+    btn.textContent = '加密中…';
+    try {
+      const token = state.v1
+        ? await Core.seal({
+            recipientPubRaw: Core.unb64u(state.cfg.pub),
+            rid: state.cfg.rid,
+            fp: state.cfg.fp,
+            exp: Number(state.cfg.exp),
+            payload
+          })
+        : await Core.sealForRequest({ request: state.req, payload });
+      const base = currentBase();
+      $('f_outLink').value = base ? base + '#c=' + token : '（当前是本地文件打开，无法生成可点击链接——请复制下方回传码）';
+      $('f_outCode').value = token;
+      hide('formBox');
+      show('f_result');
+      $('f_hint').textContent = '';
+      if (!base) hide('f_copyLink');
+      else show('f_copyLink');
+    } catch (e) {
+      alert('加密失败：' + (e && e.message ? e.message : e));
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '加密并生成回传链接';
+    }
+  };
+
+  $('f_copyLink').onclick = () => {
+    const v = $('f_outLink').value;
+    if (v.indexOf('http') !== 0) {
+      $('f_hint').textContent = '没有可复制的链接，请改用「复制回传码」。';
+      return;
+    }
+    copyText(v, 'f_hint', '✅ 已复制回传链接，请粘贴到聊天窗口发给请求方。', 'f_outLink');
+  };
+  $('f_copyCode').onclick = () =>
+    copyText($('f_outCode').value, 'f_hint', '✅ 已复制回传码，请粘贴到聊天窗口发给请求方。', 'f_outCode');
+  $('f_clear').onclick = () => {
+    $('f_outLink').value = '';
+    $('f_outCode').value = '';
+    Object.keys(inputs).forEach((k) => {
+      inputs[k].value = '';
+    });
+    hide('f_result');
+    hide('reqBox');
+    hide('formBox');
+    $('reqPaste').value = '';
+    show('reqPasteBox');
+    $('reqPasteHint').textContent = '已清空本页面的所有输入与令牌，可以关闭此页面。';
+  };
+
+  /* -------------------------------------------------------- ③ 查看凭据 */
+
+  function loadToken(text) {
+    let token;
+    try {
+      token = Core.extractToken(text);
+    } catch (e) {
+      $('v_pasteHint').textContent = '❌ ' + e.message;
+      return;
+    }
+    if (Core.tokenKind(token) !== 'v2') {
+      $('v_pasteHint').textContent = '这是「密钥模式」令牌（cl1），请用命令行解密：vial decrypt <令牌>';
+      return;
+    }
+    state.token = token;
+    hide('v_pasteBox');
+    show('v_askBox');
+    $('v_pass').value = '';
+    try {
+      $('v_pass').focus();
+    } catch (e) {}
+  }
+
+  $('v_load').onclick = () => {
+    const t = $('v_paste').value.trim();
+    if (!t) {
+      $('v_pasteHint').textContent = '请先粘贴回传链接或回传码。';
+      return;
+    }
+    loadToken(t);
+  };
+  $('v_show').onclick = () => {
+    const isPwd = $('v_pass').type === 'password';
+    $('v_pass').type = isPwd ? 'text' : 'password';
+    $('v_show').textContent = isPwd ? '隐藏' : '显示';
+  };
+
+  $('v_btn').onclick = async () => {
+    if (cryptoGuard()) return;
+    if (!state.token) return;
+    const pass = $('v_pass').value;
+    if (!pass) {
+      $('v_err').textContent = '请输入口令。';
+      show('v_err');
+      return;
+    }
+    const btn = $('v_btn');
+    btn.disabled = true;
+    btn.textContent = '正在解密（PBKDF2 60 万次，约需 1 秒）…';
+    hide('v_err');
+    try {
+      const r = await Core.openPass({ passphrase: pass, token: state.token });
+      const p = r.payload || {};
+      state.lastPayload = p;
+      $('v_label').textContent = p.label || '（未填写）';
+      $('v_requester').textContent = p.requester || '（未填写）';
+      $('v_reqnote').textContent = p.req_note || '（无）';
+      $('v_system').textContent = p.system || '（未填写）';
+      $('v_account').textContent = p.account || '（未填写）';
+      $('v_password').textContent = p.password || '（未填写）';
+      $('v_note').textContent = p.note || '（无）';
+      $('v_time').textContent = p.client_ts ? new Date(Number(p.client_ts)).toLocaleString() : '—';
+      $('v_hint').textContent = Date.now() > Number(r.exp) ? '⚠️ 该请求已超过有效期，内容仍可查看。' : '';
+      hide('v_askBox');
+      show('v_box');
+    } catch (e) {
+      $('v_err').textContent = '❌ ' + (e && e.message ? e.message : e);
+      show('v_err');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '解密查看';
+    }
+  };
+
+  $('v_copyAccount').onclick = () =>
+    copyText((state.lastPayload || {}).account || '', 'v_hint', '✅ 已复制账号。');
+  $('v_copyPassword').onclick = () =>
+    copyText((state.lastPayload || {}).password || '', 'v_hint', '✅ 已复制密码。');
+  $('v_clear').onclick = () => {
+    state.lastPayload = null;
+    state.token = null;
+    $('v_pass').value = '';
+    ['v_system', 'v_account', 'v_password', 'v_note', 'v_label', 'v_requester', 'v_reqnote', 'v_time'].forEach((id) => {
+      $(id).textContent = '—';
+    });
+    hide('v_box');
+    hide('v_askBox');
+    $('v_paste').value = '';
+    show('v_pasteBox');
+    $('v_pasteHint').textContent = '已清除，可以关闭此页面。';
+  };
+
+  /* ------------------------------------------------------------ 启动路由 */
+
+  function resetAll() {
+    ['f_result', 'v_box', 'v_askBox', 'reqBox', 'formBox'].forEach(hide);
+    ['reqPasteBox', 'v_pasteBox'].forEach(show);
+    ['f_outLink', 'f_outCode', 'c_outLink', 'c_outCode', 'reqPaste', 'v_paste', 'v_pass'].forEach((id) => {
+      $(id).value = '';
+    });
+    ['reqPasteHint', 'v_pasteHint', 'v_err', 'f_hint', 'v_hint'].forEach((id) => {
+      $(id).textContent = '';
+    });
+    hide('v_err');
+    state.req = null;
+    state.token = null;
+    state.lastPayload = null;
+  }
+
+  function routeFromHash() {
+    const hash = location.hash || '';
+    const mReq = hash.match(/[#&]r=([A-Za-z0-9_.-]+)/);
+    const mTok = hash.match(/[#&]c=([A-Za-z0-9_.-]+)/);
+    if (!mReq && !mTok) return false;
+    resetAll();
+    try {
+      history.replaceState(null, '', location.pathname + location.search);
+    } catch (e) {}
+    if (mReq) {
+      setMode('fill');
+      loadRequestV2(mReq[1]);
+    } else {
+      setMode('view');
+      loadToken(mTok[1]);
+    }
+    return true;
+  }
+
+  window.addEventListener('hashchange', routeFromHash);
+
+  $('diagCopy').onclick = () => copyText(diagText(), 'diagHint', '✅ 已复制诊断信息。', 'diagOut');
+
+  if (!Core) {
+    fatal('页面文件不完整（缺少加密核心），请向对方索取完整文件。');
+    return;
+  }
+
+  let cfg = null;
+  try {
+    const raw = $('vial-config').textContent.trim();
+    if (raw && raw !== 'null') cfg = JSON.parse(raw);
+  } catch (e) {
+    cfg = null;
+  }
+
+  if (cfg && cfg.pub && cfg.rid && cfg.exp && cfg.fp) {
+    // v1 密钥模式：由命令行生成的内嵌配置页，只提供填写
+    state.cfg = cfg;
+    state.v1 = true;
+    hide('tabs');
+    setMode('fill');
+    hide('reqPasteBox');
+    showRequestInfo({ requester: cfg.requester, label: cfg.label, note: cfg.note, exp: cfg.exp, fp: cfg.fp });
+    buildForm(cfg.fields && cfg.fields.length ? cfg.fields : DEFAULT_FIELDS);
+    if (Date.now() > Number(cfg.exp)) {
+      fatal('该请求已过期，请向对方索取新的页面。');
+      return;
+    }
+    show('formBox');
+  } else if (!routeFromHash()) {
+    setMode('create');
+  }
+
+  if (state.noCrypto) renderDiag();
+})();

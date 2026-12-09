@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Vial">
+  <title>Vial</title>
+  <!-- 深色背景专用：主色反白为 #E8EAF2，琥珀强调色保持不变 -->
+  <g fill="none" stroke="#E8EAF2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M26 15 V21 Q26 26 21 28 Q14 31 14 38 V52 Q14 58 20 58 H44 Q50 58 50 52 V38 Q50 31 43 28 Q38 26 38 21 V15"/>
+    <path d="M22 15 H42"/>
+    <circle cx="32" cy="38" r="5.5"/>
+    <path d="M29.5 42.5 H34.5 L36 52 H28 Z"/>
+  </g>
+  <rect x="25" y="6" width="14" height="9" rx="2.5" fill="#F5A524"/>
+  <circle cx="43" cy="32" r="2.6" fill="#F5A524"/>
+</svg>

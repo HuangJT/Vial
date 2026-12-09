@@ -1,0 +1,226 @@
+/* Vial 设计令牌（与 brand/BRAND.md、Stitch 设计系统对齐）
+   全站只有一个强调色：琥珀 #F5A524 */
+
+:root {
+  /* 颜色 */
+  --ink: #1B1F3B;
+  --ink-2: #2A3056;
+  --amber: #F5A524;
+  --amber-ink: #1B1F3B;
+  --canvas: #F7F8FB;
+  --card: #FFFFFF;
+  --border: #E3E6EA;
+  --muted: #6B7280;
+
+  --ok: #0F7B45;
+  --ok-bg: #E8F6EE;
+  --warn: #9A5B00;
+  --warn-bg: #FFF5E0;
+  --err: #B42318;
+  --err-bg: #FDECEA;
+
+  /* 圆角 */
+  --r-card: 16px;
+  --r-ctl: 10px;
+  --r-chip: 6px;
+
+  /* 间距（8px 栅格） */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 64px;
+
+  /* 字体 */
+  --font-ui: Inter, "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* 字号 */
+  --t-h1: 32px;
+  --t-h2: 24px;
+  --t-h3: 18px;
+  --t-body: 16px;
+  --t-sm: 14px;
+  --t-xs: 13px;
+
+  /* 容器 */
+  --w-narrow: 720px;
+  --w-wide: 1040px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: #E8EAF2;
+    --ink-2: #C5C9D9;
+    --canvas: #0E1020;
+    --card: #161A2E;
+    --border: #2C3138;
+    --muted: #9AA3AD;
+    --ok: #4ADE80;
+    --ok-bg: #14291D;
+    --warn: #FBBF24;
+    --warn-bg: #2B2413;
+    --err: #F87171;
+    --err-bg: #2C1817;
+  }
+}
+
+/* 移动端字号下调 */
+@media (max-width: 640px) {
+  :root {
+    --t-h1: 26px;
+    --t-h2: 21px;
+    --t-h3: 17px;
+  }
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--canvas);
+  color: var(--ink);
+  font: var(--t-body)/1.6 var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 通用容器 */
+.wrap { max-width: var(--w-narrow); margin: 0 auto; padding: 0 var(--s-4); }
+.wrap--wide { max-width: var(--w-wide); }
+
+/* 卡片：1px 边框、无阴影 */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r-card);
+  padding: var(--s-6);
+  margin-bottom: var(--s-4);
+}
+@media (max-width: 640px) {
+  .card { padding: var(--s-5); }
+}
+
+/* 标题 */
+h1 { font-size: var(--t-h1); font-weight: 600; line-height: 1.25; letter-spacing: -0.02em; margin: 0 0 var(--s-3); }
+h2 { font-size: var(--t-h2); font-weight: 600; line-height: 1.3; letter-spacing: -0.015em; margin: 0 0 var(--s-3); }
+h3 { font-size: var(--t-h3); font-weight: 600; line-height: 1.4; margin: 0 0 var(--s-2); }
+p { margin: var(--s-2) 0; }
+
+.muted { color: var(--muted); font-size: var(--t-sm); }
+.mono { font-family: var(--font-mono); word-break: break-all; }
+
+/* 表单 */
+label { display: block; font-size: var(--t-sm); color: var(--muted); margin: var(--s-4) 0 var(--s-2); }
+label:first-child { margin-top: 0; }
+
+input[type="text"], input[type="password"], input[type="number"], input[type="url"], textarea {
+  width: 100%;
+  /* 16px：防止 iOS 聚焦时自动缩放 */
+  font-size: 16px;
+  font-family: inherit;
+  color: var(--ink);
+  background: var(--canvas);
+  border: 1px solid var(--border);
+  border-radius: var(--r-ctl);
+  padding: 12px 14px;
+  min-height: 44px;
+}
+textarea { min-height: 88px; resize: vertical; line-height: 1.6; }
+input:focus, textarea:focus, button:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
+  border-color: var(--amber);
+}
+input[readonly], textarea[readonly] { font-family: var(--font-mono); font-size: 16px; }
+
+.row { display: flex; gap: var(--s-2); align-items: center; }
+.row > input { flex: 1; min-width: 0; }
+
+/* 按钮：最小 44px 触控区 */
+button {
+  font: inherit;
+  font-size: var(--t-body);
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r-ctl);
+  padding: 10px 18px;
+  min-height: 44px;
+  min-width: 44px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+button:hover { filter: brightness(0.98); }
+button:disabled { opacity: 0.6; cursor: default; }
+
+.btn-primary {
+  width: 100%;
+  margin-top: var(--s-5);
+  background: var(--amber);
+  border-color: var(--amber);
+  color: var(--amber-ink);
+  font-weight: 600;
+  padding: 12px 18px;
+}
+.btn-dark { background: var(--ink); border-color: var(--ink); color: var(--card); }
+.btn-block { width: 100%; }
+
+.btns { display: flex; gap: var(--s-2); flex-wrap: wrap; margin-top: var(--s-3); }
+.btns--stack { flex-direction: column; }
+.btns--stack > button { width: 100%; }
+
+/* 提示条 */
+.banner {
+  border-radius: var(--r-ctl);
+  padding: var(--s-3) var(--s-4);
+  margin: var(--s-3) 0;
+  font-size: var(--t-sm);
+  border: 1px solid var(--border);
+  background: var(--canvas);
+}
+.banner--warn { background: var(--warn-bg); color: var(--warn); border-color: transparent; }
+.banner--ok { background: var(--ok-bg); color: var(--ok); border-color: transparent; }
+.banner--err { background: var(--err-bg); color: var(--err); border-color: transparent; }
+.banner--amber { border-left: 3px solid var(--amber); border-radius: 0 var(--r-ctl) var(--r-ctl) 0; }
+
+/* 键值行 */
+dl { display: grid; grid-template-columns: 88px 1fr; gap: 0; margin: 0; }
+dt, dd { padding: var(--s-3) 0; border-bottom: 1px solid var(--border); margin: 0; font-size: var(--t-sm); }
+dt { color: var(--muted); }
+dd { word-break: break-all; }
+dl > dt:last-of-type, dl > dd:last-of-type { border-bottom: 0; }
+
+/* chip */
+.chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 10px; border-radius: var(--r-chip);
+  border: 1px solid var(--border); background: var(--canvas);
+  font-size: var(--t-xs); color: var(--muted);
+}
+.chip::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--amber); }
+
+/* 标签页 */
+.tabs { display: flex; gap: var(--s-2); margin-bottom: var(--s-4); }
+.tabs > button { flex: 1; padding: 10px 8px; font-size: var(--t-sm); }
+.tabs > button[aria-selected="true"] {
+  background: var(--amber); border-color: var(--amber); color: var(--amber-ink); font-weight: 600;
+}
+
+/* 规则清单 */
+.rules > div { font-size: var(--t-sm); margin: 3px 0; color: var(--muted); }
+.rules > div.on { color: var(--ok); }
+
+.bar { height: 6px; border-radius: 999px; background: var(--border); overflow: hidden; margin: var(--s-3) 0 var(--s-2); }
+.bar > i { display: block; height: 100%; width: 0; background: var(--amber); transition: width .2s; }
+
+.hide { display: none !important; }
+
+code { font-family: var(--font-mono); font-size: var(--t-xs); background: var(--canvas); padding: 1px 5px; border-radius: 4px; }
+
+ol { margin: var(--s-2) 0; padding-left: 20px; }
+li { margin: 4px 0; }

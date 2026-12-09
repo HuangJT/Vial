@@ -5,9 +5,14 @@
   "description": "把密码装进瓶里，不留在聊天里 —— 无服务端的凭据安全交接",
   "license": "MIT",
   "type": "module",
-  "engines": { "node": ">=18" },
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
-    "page": "node skill/scripts/credlink.mjs page --out ./site/vial.html",
-    "test": "node tests/run.mjs"
+    "build": "node scripts/build.mjs",
+    "test": "node tests/run.mjs",
+    "test:crypto": "node tests/run.mjs crypto",
+    "test:e2e": "node tests/run.mjs e2e",
+    "serve": "python -m http.server 8080 --bind 127.0.0.1 --directory site"
   }
 }

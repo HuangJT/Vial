@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'; connect-src 'none'">
+<meta name="color-scheme" content="light dark">
+<title>Vial 瓶中信 · 把密码装进瓶里，不留在聊天里</title>
+<style>
+/*__VIAL_TOKENS__*/
+body { padding: var(--s-5) 0 var(--s-8); }
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); margin-bottom: var(--s-5); }
+.brand { display: inline-flex; align-items: center; gap: var(--s-2); font-weight: 600; color: var(--ink); text-decoration: none; }
+.brand svg { width: 28px; height: 28px; flex: none; }
+.plain { font-family: var(--font-mono); font-size: var(--t-sm); word-break: break-all; }
+.token { width: 100%; min-height: 92px; font-family: var(--font-mono); font-size: 16px; line-height: 1.5; }
+@media (max-width: 640px) {
+  body { padding: var(--s-4) 0 var(--s-7); }
+  .topbar { margin-bottom: var(--s-4); }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="brand">
+      <svg viewBox="0 0 64 64" role="img" aria-hidden="true">
+        <g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M26 15 V21 Q26 26 21 28 Q14 31 14 38 V52 Q14 58 20 58 H44 Q50 58 50 52 V38 Q50 31 43 28 Q38 26 38 21 V15"/>
+          <path d="M22 15 H42"/>
+          <circle cx="32" cy="38" r="5.5"/>
+          <path d="M29.5 42.5 H34.5 L36 52 H28 Z"/>
+        </g>
+        <rect x="25" y="6" width="14" height="9" rx="2.5" fill="#F5A524"/>
+        <circle cx="43" cy="32" r="2.6" fill="#F5A524"/>
+      </svg>
+      <span>Vial 瓶中信</span>
+    </div>
+    <span class="chip">本地加密 · 不联网</span>
+  </div>
+
+  <div id="bootWarn" class="card banner banner--err">
+    <strong>页面脚本没有运行。</strong>如果这条提示一直显示，说明当前预览环境禁用了页面脚本。
+    请把本文件下载到本地后<strong>双击用 Chrome / Edge 打开</strong>，或用浏览器访问
+    <code>http://127.0.0.1</code> / <code>https://</code> 地址。
+  </div>
+
+  <div id="errBox" class="card banner banner--err hide" role="alert"></div>
+
+  <div id="diagBox" class="card hide">
+    <h2>⚠️ 当前环境无法加密，所以按钮点了没反应</h2>
+    <p>浏览器只在<strong>安全上下文</strong>里提供加密能力（Web Crypto）：双击打开的本地文件
+       <code>file://</code>、<code>https://</code>、以及 <code>http://127.0.0.1</code>。
+       预览面板、内嵌 iframe 常常不是安全上下文，加密能力会被浏览器直接禁用。</p>
+    <p><strong>解决办法（任选其一）</strong>：</p>
+    <ol>
+      <li>把这个 HTML 文件下载到本地，<strong>双击用 Chrome 或 Edge 打开</strong>（最简单）；</li>
+      <li>用浏览器访问 <code>http://127.0.0.1:端口/vial.html</code>；</li>
+      <li>把文件部署到任意 <code>https://</code> 静态空间。</li>
+    </ol>
+    <dl id="diagList"></dl>
+    <label for="diagOut">诊断信息（可直接复制发给技术支持）</label>
+    <textarea id="diagOut" class="token" readonly></textarea>
+    <div class="btns"><button type="button" id="diagCopy">复制诊断信息</button></div>
+    <p class="muted" id="diagHint"></p>
+  </div>
+
+  <div class="tabs" id="tabs" role="tablist">
+    <button type="button" id="tab-create" role="tab" aria-selected="true">① 我要索取密码</button>
+    <button type="button" id="tab-fill" role="tab" aria-selected="false">② 我来填写密码</button>
+    <button type="button" id="tab-view" role="tab" aria-selected="false">③ 我要查看密码</button>
+  </div>
+
+  <!-- ============================ ① 索取密码 ============================ -->
+  <div id="sec-create">
+    <div class="card">
+      <h1>我要索取密码</h1>
+      <p class="muted">设置一个只有你知道的口令，生成链接发给对方。对方填写时用不到口令。</p>
+
+      <label for="c_pass">口令 *（至少 8 位，含数字、大写、小写、特殊字符）</label>
+      <div class="row">
+        <input type="password" id="c_pass" autocomplete="off" spellcheck="false" placeholder="建议点「随机生成」，或用 12 位以上">
+        <button type="button" id="c_gen">随机生成</button>
+        <button type="button" id="c_show">显示</button>
+      </div>
+      <div class="rules" id="c_rules"></div>
+      <div class="bar"><i id="c_bar"></i></div>
+      <p class="muted" id="c_strength">尚未输入口令</p>
+
+      <label for="c_pass2">再输入一次口令 *</label>
+      <input type="password" id="c_pass2" autocomplete="off" spellcheck="false">
+
+      <label for="c_label">用途 *（会显示给对方）</label>
+      <input type="text" id="c_label" placeholder="例如：排查订单同步异常，需要登录后台">
+
+      <label for="c_requester">你的称呼</label>
+      <input type="text" id="c_requester" placeholder="例如：张工 · 技术支持">
+
+      <label for="c_note">给对方的话（可选）</label>
+      <textarea id="c_note" placeholder="例如：仅用于查看日志，排查完请立即修改密码；建议提供临时只读账号"></textarea>
+
+      <label for="c_ttl">有效期（分钟）</label>
+      <input type="number" id="c_ttl" value="60" min="1" max="43200">
+
+      <label for="c_base">页面地址（可选）</label>
+      <input type="text" id="c_base" placeholder="把本页面部署到 https 后的地址；留空则只分享请求码">
+      <p class="muted">留空时无法生成可点击链接，你需要把<strong>本页面文件</strong>和<strong>请求码</strong>一起发给对方。</p>
+
+      <button class="btn-primary" id="c_create" type="button">生成索取链接</button>
+    </div>
+
+    <div class="card hide" id="c_result">
+      <h2>已生成，请复制并发给对方</h2>
+      <div class="banner banner--amber"><strong>口令请自行保管好</strong>（建议存进密码管理器）。丢失后无法找回，只能重新生成一次请求。</div>
+      <label for="c_outLink">请求链接（对方点开即可填写）</label>
+      <textarea id="c_outLink" class="token" readonly></textarea>
+      <div class="btns btns--stack">
+        <button type="button" id="c_copyLink" class="btn-dark">复制链接</button>
+        <button type="button" id="c_copyCode">复制请求码</button>
+        <button type="button" id="c_copyPass">复制口令（自己保存）</button>
+      </div>
+      <label for="c_outCode">请求码（对方粘贴到本页面的「我来填写密码」里）</label>
+      <textarea id="c_outCode" class="token" readonly></textarea>
+      <p class="muted" id="c_hint"></p>
+    </div>
+  </div>
+
+  <!-- ============================ ② 填写凭据 ============================ -->
+  <div id="sec-fill" class="hide">
+    <div class="card" id="reqPasteBox">
+      <h1>我来填写密码</h1>
+      <p class="muted">请粘贴对方发来的<strong>请求链接或请求码</strong>，然后点击载入。</p>
+      <label for="reqPaste">请求链接 / 请求码</label>
+      <textarea id="reqPaste" class="token" placeholder="粘贴 clr1.… 或整条链接"></textarea>
+      <div class="btns"><button type="button" id="reqLoad" class="btn-dark">载入请求</button></div>
+      <p class="muted" id="reqPasteHint"></p>
+    </div>
+
+    <div class="card hide" id="reqBox">
+      <h2>请求信息（请核对）</h2>
+      <dl>
+        <dt>请求方</dt><dd id="rRequester">—</dd>
+        <dt>用途</dt><dd id="rLabel">—</dd>
+        <dt>说明</dt><dd id="rNote">—</dd>
+        <dt>有效期至</dt><dd id="rExp">—</dd>
+        <dt>公钥指纹</dt><dd class="plain" id="rFp">—</dd>
+      </dl>
+      <div class="banner banner--amber">
+        请确认请求方身份。<strong>公钥指纹</strong>可与对方口头/电话核对；不一致说明页面被替换，请立即停止填写。
+      </div>
+    </div>
+
+    <div class="card hide" id="formBox">
+      <h2>填写凭据</h2>
+      <div id="fields"></div>
+      <button class="btn-primary" id="f_submit" type="button">加密并生成回传链接</button>
+      <p class="muted" style="margin-top:var(--s-3)">本页面不发送任何网络请求（已通过 CSP 禁止）。你可以先断网再填写，加密照常工作。</p>
+    </div>
+
+    <div class="card hide" id="f_result">
+      <h2>已加密，请复制并发回给请求方</h2>
+      <p class="muted">内容是密文，只有持有口令的请求方能解开。<strong>请不要在聊天里直接发送账号或密码。</strong></p>
+      <label for="f_outLink">回传链接（对方点开并输入口令即可查看）</label>
+      <textarea id="f_outLink" class="token" readonly></textarea>
+      <div class="btns btns--stack">
+        <button type="button" id="f_copyLink" class="btn-dark">复制链接</button>
+        <button type="button" id="f_copyCode">复制回传码</button>
+        <button type="button" id="f_clear">清空并关闭</button>
+      </div>
+      <label for="f_outCode">回传码（对方粘贴到本页面的「我要查看密码」里）</label>
+      <textarea id="f_outCode" class="token" readonly></textarea>
+      <p class="muted" id="f_hint"></p>
+      <div class="banner banner--ok">发送后请提醒对方：<strong>用完即改密码</strong>。如条件允许，优先提供临时账号或只读账号。</div>
+    </div>
+  </div>
+
+  <!-- ============================ ③ 查看凭据 ============================ -->
+  <div id="sec-view" class="hide">
+    <div class="card" id="v_pasteBox">
+      <h1>我要查看密码</h1>
+      <p class="muted">粘贴对方发回的<strong>回传链接或回传码</strong>。</p>
+      <label for="v_paste">回传链接 / 回传码</label>
+      <textarea id="v_paste" class="token" placeholder="粘贴 cl2.… 或整条链接"></textarea>
+      <div class="btns"><button type="button" id="v_load" class="btn-dark">载入</button></div>
+      <p class="muted" id="v_pasteHint"></p>
+    </div>
+
+    <div class="card hide" id="v_askBox">
+      <h2>输入口令以解密</h2>
+      <p class="muted">这是你生成请求时自己设置的口令。</p>
+      <label for="v_pass">口令</label>
+      <div class="row">
+        <input type="password" id="v_pass" autocomplete="off" spellcheck="false">
+        <button type="button" id="v_show">显示</button>
+      </div>
+      <button class="btn-primary" id="v_btn" type="button">解密查看</button>
+      <div class="banner banner--err hide" id="v_err" role="alert"></div>
+    </div>
+
+    <div class="card hide" id="v_box">
+      <h2>已解密</h2>
+      <dl>
+        <dt>用途</dt><dd id="v_label">—</dd>
+        <dt>请求方</dt><dd id="v_requester">—</dd>
+        <dt>说明</dt><dd id="v_reqnote">—</dd>
+        <dt>系统</dt><dd class="plain" id="v_system">—</dd>
+        <dt>账号</dt><dd class="plain" id="v_account">—</dd>
+        <dt>密码</dt><dd class="plain" id="v_password">—</dd>
+        <dt>备注</dt><dd id="v_note">—</dd>
+        <dt>填写时间</dt><dd id="v_time">—</dd>
+      </dl>
+      <div class="btns btns--stack">
+        <button type="button" id="v_copyAccount" class="btn-dark">复制账号</button>
+        <button type="button" id="v_copyPassword">复制密码</button>
+        <button type="button" id="v_clear">清除并关闭</button>
+      </div>
+      <p class="muted" id="v_hint"></p>
+      <div class="banner banner--amber">请勿把明文粘贴到聊天记录里。用完请提醒对方改密码。</div>
+    </div>
+  </div>
+
+  <div class="card muted">
+    <h3 style="color:var(--ink)">这个页面做了什么</h3>
+    <ol>
+      <li>索取者设口令 → 页面生成一对密钥，<strong>私钥用口令加密</strong>后随链接发出，公钥明放；</li>
+      <li>填写者<strong>只用公钥</strong>加密，全程不需要知道口令；</li>
+      <li>回传内容是密文，<strong>不含任何明文</strong>，也没有任何服务器参与；</li>
+      <li>只有输入正确口令的人才能解开私钥、看到明文。</li>
+    </ol>
+  </div>
+
+</div>
+
+<script id="vial-config" type="application/json">null</script>
+<script>
+/*__VIAL_CORE__*/
+</script>
+<script>
+/*__VIAL_APP__*/
+</script>
+</body>
+</html>
