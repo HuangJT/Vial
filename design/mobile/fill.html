@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>Vial 瓶中信 - 填写凭据</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Noto+Sans+SC:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "tertiary-container": "#2d1f00",
+            "secondary-fixed": "#ffddb5",
+            "on-secondary-fixed": "#2a1800",
+            "on-error-container": "#93000a",
+            "on-surface": "#191c1e",
+            "surface-container": "#edeef1",
+            "inverse-on-surface": "#f0f1f4",
+            "on-tertiary-fixed": "#261a00",
+            "secondary-fixed-dim": "#ffb957",
+            "error": "#ba1a1a",
+            "surface-variant": "#e1e2e5",
+            "on-background": "#191c1e",
+            "on-primary-fixed-variant": "#414563",
+            "on-secondary-fixed-variant": "#643f00",
+            "surface-container-highest": "#e1e2e5",
+            "on-primary": "#ffffff",
+            "on-error": "#ffffff",
+            "surface-container-low": "#f2f3f6",
+            "secondary-container": "#ffad2e",
+            "primary": "#040723",
+            "outline-variant": "#c7c5ce",
+            "surface-container-high": "#e7e8eb",
+            "primary-fixed": "#dfe0ff",
+            "on-secondary-container": "#6c4400",
+            "on-primary-container": "#8386a8",
+            "secondary": "#835400",
+            "on-tertiary-fixed-variant": "#56441e",
+            "primary-container": "#1b1f3b",
+            "surface-container-lowest": "#ffffff",
+            "surface-tint": "#595c7c",
+            "background": "#f8f9fc",
+            "on-tertiary": "#ffffff",
+            "on-primary-fixed": "#151935",
+            "surface": "#f8f9fc",
+            "error-container": "#ffdad6",
+            "tertiary-fixed": "#fbdfac",
+            "primary-fixed-dim": "#c1c4e9",
+            "tertiary-fixed-dim": "#ddc392",
+            "surface-bright": "#f8f9fc",
+            "tertiary": "#100900",
+            "outline": "#77767e",
+            "on-tertiary-container": "#9c865a",
+            "on-secondary": "#ffffff",
+            "surface-dim": "#d9dadd",
+            "inverse-surface": "#2e3133",
+            "inverse-primary": "#c1c4e9",
+            "on-surface-variant": "#46464d"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-xl": "2rem",
+            "space-md": "1rem",
+            "gutter": "1.5rem",
+            "margin": "2rem",
+            "space-sm": "0.5rem",
+            "space-xs": "0.25rem",
+            "space-lg": "1.5rem"
+          },
+          "fontFamily": {
+            "body-md": ["\"Inter, Noto Sans SC, sans-serif\""],
+            "headline-sm": ["\"Inter, Noto Sans SC, sans-serif\""],
+            "headline-md": ["\"Inter, Noto Sans SC, sans-serif\""],
+            "label-md": ["\"Inter, Noto Sans SC, sans-serif\""],
+            "label-sm": ["\"Inter, Noto Sans SC, sans-serif\""],
+            "headline-lg-mobile": ["\"Inter, Noto Sans SC, sans-serif\""],
+            "body-lg": ["\"Inter, Noto Sans SC, sans-serif\""],
+            "headline-lg": ["\"Inter, Noto Sans SC, sans-serif\""],
+            "code-sm": ["\"JetBrains Mono, monospace\""],
+            "code-md": ["\"JetBrains Mono, monospace\""],
+            "body-sm": ["\"Inter, Noto Sans SC, sans-serif\""]
+          },
+          "fontSize": {
+            "body-md": ["14px", { "lineHeight": "22px", "fontWeight": "400" }],
+            "headline-sm": ["18px", { "lineHeight": "26px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "label-md": ["13px", { "lineHeight": "18px", "fontWeight": "500" }],
+            "label-sm": ["12px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "500" }],
+            "headline-lg-mobile": ["26px", { "lineHeight": "34px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "code-sm": ["12px", { "lineHeight": "18px", "fontWeight": "500" }],
+            "code-md": ["14px", { "lineHeight": "22px", "fontWeight": "400" }],
+            "body-sm": ["13px", { "lineHeight": "20px", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+      font-size: 20px;
+      line-height: 1;
+    }
+    html, body {
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface antialiased min-h-screen">
+<div class="w-full max-w-[375px] mx-auto px-4 py-4 space-y-4">
+<!-- 1. Top Bar (minimal, no footer) -->
+<header class="flex items-center justify-between py-1">
+<div class="flex items-center gap-2">
+<svg aria-hidden="true" class="shrink-0" fill="none" height="24" viewbox="0 0 24 24" width="24">
+<rect class="fill-secondary-container" height="3.5" rx="1" style="fill: #F5A524;" width="7" x="8.5" y="2.5"></rect>
+<path d="M9.5 6H14.5V8.5L17 11.5V19.5C17 20.6046 16.1046 21.5 15 21.5H9C7.89543 21.5 7 20.6046 7 19.5V11.5L9.5 8.5V6Z" stroke="#1b1f3b" stroke-linejoin="round" stroke-width="1.6"></path>
+<line stroke="#1b1f3b" stroke-linecap="round" stroke-width="1.2" x1="9" x2="15" y1="14.5" y2="14.5"></line>
+</svg>
+<span class="font-headline-sm text-headline-sm font-semibold text-primary-container tracking-tight">Vial 瓶中信</span>
+</div>
+<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-surface-container-lowest border border-outline-variant">
+<span class="w-2 h-2 rounded-full bg-secondary-container shrink-0" style="background-color: #F5A524;"></span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">本地加密 · 不联网</span>
+</div>
+</header>
+<!-- 2. Request Info Card -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-2xl p-5 space-y-4">
+<h1 class="font-headline-sm text-headline-sm text-primary-container">请求信息（请核对）</h1>
+<dl class="divide-y divide-outline-variant/60">
+<div class="py-2.5 first:pt-0 flex flex-col gap-0.5">
+<dt class="font-label-sm text-label-sm text-on-surface-variant">请求方</dt>
+<dd class="font-body-md text-body-md text-on-surface font-medium">张工 · 技术支持</dd>
+</div>
+<div class="py-2.5 flex flex-col gap-0.5">
+<dt class="font-label-sm text-label-sm text-on-surface-variant">用途</dt>
+<dd class="font-body-md text-body-md text-on-surface">排查订单同步异常，需要登录后台</dd>
+</div>
+<div class="py-2.5 flex flex-col gap-0.5">
+<dt class="font-label-sm text-label-sm text-on-surface-variant">说明</dt>
+<dd class="font-body-md text-body-md text-on-surface">仅用于查看日志，排查完请立即修改密码</dd>
+</div>
+<div class="py-2.5 flex flex-col gap-0.5">
+<dt class="font-label-sm text-label-sm text-on-surface-variant">有效期至</dt>
+<dd class="font-code-sm text-code-sm text-on-surface">2026-12-09 18:30</dd>
+</div>
+<div class="py-2.5 last:pb-0 flex flex-col gap-0.5">
+<dt class="font-label-sm text-label-sm text-on-surface-variant">公钥指纹</dt>
+<dd class="font-code-sm text-code-sm text-primary-container break-all">mAX1f9av6CJ7NPRH</dd>
+</div>
+</dl>
+<div class="border-l-2 border-secondary-container bg-surface pl-3 py-2 pr-2 rounded-r-lg" style="border-left-color: #F5A524;">
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+          请确认请求方身份。公钥指纹可与对方口头核对；不一致说明页面被替换，请立即停止填写。
+        </p>
+</div>
+</section>
+<!-- 3. Form Card -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-2xl p-5 space-y-4">
+<h2 class="font-headline-sm text-headline-sm text-primary-container">填写凭据</h2>
+<form class="space-y-4" id="credential-form" onsubmit="return false;">
+<div class="space-y-1.5">
+<label class="block font-label-md text-label-md text-on-surface" for="field-system">系统 / 网址（可选）</label>
+<input class="w-full min-h-[44px] px-3.5 py-2.5 bg-surface-container-lowest border border-outline-variant rounded-xl font-body-lg text-body-lg text-on-surface placeholder:text-outline focus:outline-none focus:border-secondary-container focus:ring-2 focus:ring-secondary-container/30" id="field-system" placeholder="例如：https://admin.example.com" type="url"/>
+</div>
+<div class="space-y-1.5">
+<label class="block font-label-md text-label-md text-on-surface" for="field-account">账号 <span class="text-secondary">*</span></label>
+<input autocomplete="off" class="w-full min-h-[44px] px-3.5 py-2.5 bg-surface-container-lowest border border-outline-variant rounded-xl font-body-lg text-body-lg text-on-surface placeholder:text-outline focus:outline-none focus:border-secondary-container focus:ring-2 focus:ring-secondary-container/30" id="field-account" placeholder="输入登录账号或邮箱" required="" type="text"/>
+</div>
+<div class="space-y-1.5">
+<label class="block font-label-md text-label-md text-on-surface" for="field-password">密码 <span class="text-secondary">*</span></label>
+<div class="relative flex items-center">
+<input autocomplete="new-password" class="w-full min-h-[44px] pl-3.5 pr-12 py-2.5 bg-surface-container-lowest border border-outline-variant rounded-xl font-body-lg text-body-lg text-on-surface placeholder:text-outline focus:outline-none focus:border-secondary-container focus:ring-2 focus:ring-secondary-container/30" id="field-password" required="" type="password"/>
+<button aria-label="显示或隐藏密码" class="absolute right-0 top-0 min-w-[44px] min-h-[44px] flex items-center justify-center text-on-surface-variant hover:text-primary-container focus:outline-2 focus:outline-secondary-container focus:outline-offset-[-2px] rounded-xl" id="toggle-password-btn" type="button">
+<span class="material-symbols-outlined" id="toggle-password-icon">visibility</span>
+</button>
+</div>
+</div>
+<div class="space-y-1.5">
+<label class="block font-label-md text-label-md text-on-surface" for="field-password-confirm">再输入一次密码 <span class="text-secondary">*</span></label>
+<input autocomplete="new-password" class="w-full min-h-[44px] px-3.5 py-2.5 bg-surface-container-lowest border border-outline-variant rounded-xl font-body-lg text-body-lg text-on-surface placeholder:text-outline focus:outline-none focus:border-secondary-container focus:ring-2 focus:ring-secondary-container/30" id="field-password-confirm" required="" type="password"/>
+</div>
+<div class="space-y-1.5">
+<label class="block font-label-md text-label-md text-on-surface" for="field-notes">备注（可选）</label>
+<textarea class="w-full min-h-[88px] px-3.5 py-2.5 bg-surface-container-lowest border border-outline-variant rounded-xl font-body-lg text-body-lg text-on-surface placeholder:text-outline focus:outline-none focus:border-secondary-container focus:ring-2 focus:ring-secondary-container/30 resize-y" id="field-notes" rows="3"></textarea>
+</div>
+<div class="pt-1 space-y-2.5">
+<button class="w-full min-h-[44px] px-5 py-3 bg-secondary-container text-primary-container font-label-md text-label-md font-semibold rounded-xl hover:opacity-95 active:opacity-90 focus:outline-2 focus:outline-secondary-container focus:outline-offset-2 transition-opacity" id="generate-btn" style="background-color: #F5A524;" type="submit">
+            加密并生成回传链接
+          </button>
+<p class="font-body-sm text-body-sm text-on-surface-variant text-center">
+            本页面不发送任何网络请求。你可以先断网再填写。
+          </p>
+</div>
+</form>
+</section>
+<!-- 4. Result State Card -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-2xl p-5 space-y-4" id="result-card">
+<div class="space-y-1.5">
+<h2 class="font-headline-sm text-headline-sm text-primary-container">已加密，请复制并发回给请求方</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+          内容是密文，只有持有口令的请求方能解开。请不要在聊天里直接发送账号或密码。
+        </p>
+</div>
+<div class="space-y-1.5">
+<label class="block font-label-md text-label-md text-on-surface" for="result-link">回传链接</label>
+<textarea class="w-full px-3.5 py-2.5 bg-surface border border-outline-variant rounded-xl font-code-md text-primary-container break-all focus:outline-none focus:border-secondary-container focus:ring-2 focus:ring-secondary-container/30 resize-none text-base" id="result-link" readonly="" rows="3">https://vial.example.com/app#c=cl2.abC123xYz.rO7TnP.qW2LmN9.vK4JhG8.sD3fB6xQ1zL</textarea>
+</div>
+<div class="space-y-2.5">
+<button class="w-full min-h-[44px] px-5 py-3 bg-primary-container text-on-primary font-label-md text-label-md font-medium rounded-xl hover:opacity-95 active:opacity-90 focus:outline-2 focus:outline-secondary-container focus:outline-offset-2 transition-opacity" id="copy-link-btn" type="button">
+          复制链接
+        </button>
+<button class="w-full min-h-[44px] px-5 py-3 bg-surface-container-lowest border border-outline-variant text-primary-container font-label-md text-label-md font-medium rounded-xl hover:bg-surface active:bg-surface-container-low focus:outline-2 focus:outline-secondary-container focus:outline-offset-2 transition-colors" id="copy-code-btn" type="button">
+          复制回传码
+        </button>
+<button class="w-full min-h-[44px] px-5 py-3 bg-surface-container-lowest border border-outline-variant text-on-surface-variant font-label-md text-label-md font-medium rounded-xl hover:bg-surface active:bg-surface-container-low focus:outline-2 focus:outline-secondary-container focus:outline-offset-2 transition-colors" id="clear-close-btn" type="button">
+          清空并关闭
+        </button>
+</div>
+<div class="space-y-1.5">
+<label class="block font-label-md text-label-md text-on-surface" for="result-code">回传码</label>
+<textarea class="w-full px-3.5 py-2.5 bg-surface border border-outline-variant rounded-xl font-code-md text-primary-container break-all focus:outline-none focus:border-secondary-container focus:ring-2 focus:ring-secondary-container/30 resize-none text-base" id="result-code" readonly="" rows="2">cl2.abC123xYz.rO7TnP.qW2LmN9.vK4JhG8.sD3fB6xQ1zL</textarea>
+</div>
+<div class="border-l-2 border-secondary-container bg-surface pl-3 py-2 pr-2 rounded-r-lg" style="border-left-color: #F5A524;">
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+          发送后请提醒对方：用完即改密码。
+        </p>
+</div>
+</section>
+</div>
+<script>
+    (function () {
+      const toggleBtn = document.getElementById('toggle-password-btn');
+      const passwordInput = document.getElementById('field-password');
+      const toggleIcon = document.getElementById('toggle-password-icon');
+
+      if (toggleBtn && passwordInput && toggleIcon) {
+        toggleBtn.addEventListener('click', function () {
+          const isPassword = passwordInput.type === 'password';
+          passwordInput.type = isPassword ? 'text' : 'password';
+          toggleIcon.textContent = isPassword ? 'visibility_off' : 'visibility';
+        });
+      }
+
+      function setupCopy(buttonId, targetId, defaultLabel) {
+        const btn = document.getElementById(buttonId);
+        const target = document.getElementById(targetId);
+        if (!btn || !target) return;
+
+        btn.addEventListener('click', function () {
+          const text = target.value;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).catch(function () {});
+          } else {
+            target.select();
+            document.execCommand('copy');
+          }
+          btn.textContent = '已复制';
+          setTimeout(function () {
+            btn.textContent = defaultLabel;
+          }, 1500);
+        });
+      }
+
+      setupCopy('copy-link-btn', 'result-link', '复制链接');
+      setupCopy('copy-code-btn', 'result-code', '复制回传码');
+
+      const generateBtn = document.getElementById('generate-btn');
+      const resultCard = document.getElementById('result-card');
+      if (generateBtn && resultCard) {
+        generateBtn.addEventListener('click', function () {
+          resultCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      }
+
+      const clearBtn = document.getElementById('clear-close-btn');
+      const form = document.getElementById('credential-form');
+      if (clearBtn && form) {
+        clearBtn.addEventListener('click', function () {
+          form.reset();
+          if (passwordInput && toggleIcon) {
+            passwordInput.type = 'password';
+            toggleIcon.textContent = 'visibility';
+          }
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      }
+    })();
+  </script>
+</body></html>

@@ -10,6 +10,22 @@
 | 查看凭据 | `desktop/view.html` / `view.png` | `5483e92efb6d430e8ba5da42a75a836c` | ✅ 评审通过 |
 | AI / MCP 接入 | `desktop/mcp.html` / `mcp.png` | `2052ab63eaae470f906d8bc909413a5f` | ✅ 评审通过 |
 
+## 移动端（375px，已评审通过）
+
+| 页面 | 文件 | 屏幕 ID |
+|---|---|---|
+| 官网首页 | `mobile/home.html` / `home.png` | `e35f189c983f4c379eb1cfc8c9a732a4` |
+| 填写凭据 | `mobile/fill.html` / `fill.png` | `d791c8e7bb444ec3907a215895772aba` |
+| 索取密码 | `mobile/request.html` / `request.png` | `73dd3f60d3634f24b09fb0a5e0371142` |
+| 查看凭据 | `mobile/view.html` / `view.png` | `3e5059251e8a4f68bb3f64dfa25c4308` |
+
+移动端专项审计（CDP 设备仿真，真实 375×812 mobile 视口）全部通过：
+- 无横向溢出（scrollWidth 375）
+- 所有可点击元素 ≥44×44px
+- 所有输入框字号 ≥16px（防 iOS 自动缩放）
+- 无超宽元素
+- 方案对比在移动端改为四张堆叠卡片（而非宽表格）
+
 ## 评审记录（每屏都经过「程序化校验 + 目视评审」，不通过即用 Stitch 迭代）
 
 **官网首页**
