@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+
+<html class="scroll-smooth" lang="zh-CN"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>AI 接入 — Vial 瓶中信</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;family=Noto+Sans+SC:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-tint": "#595c7c",
+            "on-tertiary": "#ffffff",
+            "on-error": "#ffffff",
+            "on-primary-fixed-variant": "#414563",
+            "background": "#f8f9fc",
+            "error": "#ba1a1a",
+            "error-container": "#ffdad6",
+            "on-tertiary-container": "#9c865a",
+            "primary": "#040723",
+            "tertiary-fixed-dim": "#ddc392",
+            "on-background": "#191c1e",
+            "tertiary-container": "#2d1f00",
+            "on-surface-variant": "#46464d",
+            "surface-container-lowest": "#ffffff",
+            "on-tertiary-fixed-variant": "#56441e",
+            "surface-container-highest": "#e1e2e5",
+            "on-primary-container": "#8386a8",
+            "on-surface": "#191c1e",
+            "surface-container-low": "#f2f3f6",
+            "surface-variant": "#e1e2e5",
+            "tertiary": "#100900",
+            "surface-dim": "#d9dadd",
+            "primary-fixed": "#dfe0ff",
+            "primary-container": "#1b1f3b",
+            "secondary": "#835400",
+            "inverse-on-surface": "#f0f1f4",
+            "primary-fixed-dim": "#c1c4e9",
+            "on-secondary-fixed": "#2a1800",
+            "outline": "#77767e",
+            "on-error-container": "#93000a",
+            "secondary-fixed-dim": "#ffb957",
+            "on-secondary-fixed-variant": "#643f00",
+            "secondary-container": "#ffad2e",
+            "tertiary-fixed": "#fbdfac",
+            "secondary-fixed": "#ffddb5",
+            "surface": "#f8f9fc",
+            "on-secondary-container": "#6c4400",
+            "surface-bright": "#f8f9fc",
+            "on-primary": "#ffffff",
+            "inverse-surface": "#2e3133",
+            "on-secondary": "#ffffff",
+            "on-primary-fixed": "#151935",
+            "inverse-primary": "#c1c4e9",
+            "surface-container-high": "#e7e8eb",
+            "outline-variant": "#c7c5ce",
+            "surface-container": "#edeef1",
+            "on-tertiary-fixed": "#261a00"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-sm": "0.5rem",
+            "space-xs": "0.25rem",
+            "space-md": "1rem",
+            "margin": "2rem",
+            "gutter": "1.5rem",
+            "space-xl": "2rem",
+            "space-lg": "1.5rem"
+          },
+          "fontFamily": {
+            "headline-lg-mobile": [
+              "\"Inter, Noto Sans SC, sans-serif\""
+            ],
+            "headline-md": [
+              "\"Inter, Noto Sans SC, sans-serif\""
+            ],
+            "label-md": [
+              "\"Inter, Noto Sans SC, sans-serif\""
+            ],
+            "headline-sm": [
+              "\"Inter, Noto Sans SC, sans-serif\""
+            ],
+            "code-md": [
+              "\"JetBrains Mono, monospace\""
+            ],
+            "body-md": [
+              "\"Inter, Noto Sans SC, sans-serif\""
+            ],
+            "headline-lg": [
+              "\"Inter, Noto Sans SC, sans-serif\""
+            ],
+            "body-sm": [
+              "\"Inter, Noto Sans SC, sans-serif\""
+            ],
+            "label-sm": [
+              "\"Inter, Noto Sans SC, sans-serif\""
+            ],
+            "code-sm": [
+              "\"JetBrains Mono, monospace\""
+            ],
+            "body-lg": [
+              "\"Inter, Noto Sans SC, sans-serif\""
+            ]
+          },
+          "fontSize": {
+            "headline-lg-mobile": [
+              "26px",
+              {
+                "lineHeight": "34px",
+                "letterSpacing": "-0.015em",
+                "fontWeight": "600"
+              }
+            ],
+            "headline-md": [
+              "24px",
+              {
+                "lineHeight": "32px",
+                "letterSpacing": "-0.015em",
+                "fontWeight": "600"
+              }
+            ],
+            "label-md": [
+              "13px",
+              {
+                "lineHeight": "18px",
+                "fontWeight": "500"
+              }
+            ],
+            "headline-sm": [
+              "18px",
+              {
+                "lineHeight": "26px",
+                "letterSpacing": "-0.01em",
+                "fontWeight": "600"
+              }
+            ],
+            "code-md": [
+              "14px",
+              {
+                "lineHeight": "22px",
+                "fontWeight": "400"
+              }
+            ],
+            "body-md": [
+              "14px",
+              {
+                "lineHeight": "22px",
+                "fontWeight": "400"
+              }
+            ],
+            "headline-lg": [
+              "32px",
+              {
+                "lineHeight": "40px",
+                "letterSpacing": "-0.02em",
+                "fontWeight": "600"
+              }
+            ],
+            "body-sm": [
+              "13px",
+              {
+                "lineHeight": "20px",
+                "fontWeight": "400"
+              }
+            ],
+            "label-sm": [
+              "12px",
+              {
+                "lineHeight": "16px",
+                "letterSpacing": "0.01em",
+                "fontWeight": "500"
+              }
+            ],
+            "code-sm": [
+              "12px",
+              {
+                "lineHeight": "18px",
+                "fontWeight": "500"
+              }
+            ],
+            "body-lg": [
+              "16px",
+              {
+                "lineHeight": "24px",
+                "fontWeight": "400"
+              }
+            ]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Inter', 'Noto Sans SC', sans-serif;
+    }
+    code, pre, .font-mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface antialiased min-h-screen flex flex-col">
+<header class="w-full bg-surface border-b border-outline-variant">
+<div class="flex justify-between items-center w-full max-w-5xl mx-auto px-8 py-4">
+<a class="flex items-center gap-2.5 focus:outline-2 focus:outline-secondary-container focus:outline-offset-2 rounded-lg" href="#">
+<svg aria-hidden="true" fill="none" height="28" viewbox="0 0 28 28" width="28" xmlns="http://www.w3.org/2000/svg"><rect fill="#F5A524" height="3.5" rx="1" stroke="#1B1F3B" stroke-width="1.75" width="8" x="10" y="3"></rect><path d="M11.5 6.5V9.5L8.2 12.8C7.4 13.6 7 14.7 7 15.8V21.5C7 22.8807 8.11929 24 9.5 24H18.5C19.8807 24 21 22.8807 21 21.5V15.8C21 14.7 20.6 13.6 19.8 12.8L16.5 9.5V6.5" stroke="#1B1F3B" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"></path><circle cx="14" cy="18.5" fill="#F5A524" r="2"></circle></svg>
+<span class="text-headline-sm font-headline-sm font-semibold text-primary-container tracking-tight">Vial 瓶中信</span>
+</a>
+<nav class="hidden md:flex items-center gap-8">
+<a class="text-body-md font-body-md text-on-surface-variant hover:text-on-surface transition-colors duration-150 focus:outline-2 focus:outline-secondary-container focus:outline-offset-2" href="#how-it-works">怎么用</a>
+<a class="text-body-md font-body-md text-on-surface-variant hover:text-on-surface transition-colors duration-150 focus:outline-2 focus:outline-secondary-container focus:outline-offset-2" href="#security">安全</a>
+<a class="text-body-md font-body-md text-on-surface font-medium border-b-2 border-secondary-container pb-1 focus:outline-2 focus:outline-secondary-container focus:outline-offset-2" href="#ai-mcp" style="border-bottom-color: #F5A524;">AI 接入</a>
+</nav>
+<a class="bg-secondary-container text-primary-container font-label-md text-label-md px-4 py-2.5 rounded-lg hover:opacity-90 transition-opacity duration-150 focus:outline-2 focus:outline-secondary-container focus:outline-offset-2" href="#request" style="background-color: #F5A524;">
+        我要索取密码
+      </a>
+</div>
+</header>
+<main class="flex-1 w-full max-w-5xl mx-auto px-8 py-16 space-y-20">
+<section class="max-w-3xl space-y-6">
+<h1 class="font-headline-lg text-headline-lg text-primary-container">
+        让 AI 索要密码，但密码不进对话
+      </h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant">
+        Vial 提供 MCP Server 与 Agent Skill。AI 生成一个只含公钥的页面给用户填写，回传的密文由本机解密；明文默认只注入子进程环境变量，不进入模型上下文。
+      </p>
+<div class="flex flex-wrap items-center gap-4 pt-2">
+<button class="bg-secondary-container text-primary-container font-label-md text-label-md px-5 py-3 rounded-lg inline-flex items-center gap-2 hover:opacity-90 transition-opacity duration-150 focus:outline-2 focus:outline-secondary-container focus:outline-offset-2" onclick="copyHeroConfig(this)" style="background-color: #F5A524;" type="button">
+<span class="material-symbols-outlined text-[18px]">content_copy</span>
+<span>复制 MCP 配置</span>
+</button>
+<a class="bg-surface-container-lowest border border-outline-variant text-primary-container font-label-md text-label-md px-5 py-3 rounded-lg hover:bg-surface-container-low transition-colors duration-150 focus:outline-2 focus:outline-secondary-container focus:outline-offset-2" href="#tools">
+          查看工具清单
+        </a>
+</div>
+</section>
+<section class="space-y-6" id="tools">
+<h2 class="font-headline-md text-headline-md text-primary-container">工具清单</h2>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="border-b border-outline-variant bg-surface-container-low">
+<th class="py-3.5 px-6 font-label-sm text-label-sm text-on-surface-variant">工具</th>
+<th class="py-3.5 px-6 font-label-sm text-label-sm text-on-surface-variant">作用</th>
+<th class="py-3.5 px-6 font-label-sm text-label-sm text-on-surface-variant">是否返回明文</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant">
+<tr>
+<td class="py-4 px-6 font-code-md text-code-md text-primary-container whitespace-nowrap">vial_request</td>
+<td class="py-4 px-6 font-body-md text-body-md text-on-surface">生成凭据请求（只含公钥的页面 + 本机私钥）</td>
+<td class="py-4 px-6 font-body-md text-body-md text-on-surface-variant">否</td>
+</tr>
+<tr>
+<td class="py-4 px-6 font-code-md text-code-md text-primary-container whitespace-nowrap">vial_status</td>
+<td class="py-4 px-6 font-body-md text-body-md text-on-surface">列出本机请求与状态</td>
+<td class="py-4 px-6 font-body-md text-body-md text-on-surface-variant">否</td>
+</tr>
+<tr>
+<td class="py-4 px-6 font-code-md text-code-md text-primary-container whitespace-nowrap">vial_use</td>
+<td class="py-4 px-6 font-body-md text-body-md text-on-surface">解密后把凭据注入子进程环境变量并执行命令</td>
+<td class="py-4 px-6 font-body-md text-body-md text-on-surface-variant">否</td>
+</tr>
+<tr>
+<td class="py-4 px-6 font-code-md text-code-md text-primary-container whitespace-nowrap">vial_reveal</td>
+<td class="py-4 px-6 font-body-md text-body-md text-on-surface">解密并返回明文（不推荐）</td>
+<td class="py-4 px-6 font-body-md text-body-md text-secondary font-medium" style="color: #F5A524;">是</td>
+</tr>
+<tr>
+<td class="py-4 px-6 font-code-md text-code-md text-primary-container whitespace-nowrap">vial_forget</td>
+<td class="py-4 px-6 font-body-md text-body-md text-on-surface">销毁本机私钥</td>
+<td class="py-4 px-6 font-body-md text-body-md text-on-surface-variant">否</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="space-y-6" id="install">
+<h2 class="font-headline-md text-headline-md text-primary-container">安装</h2>
+<div class="space-y-4">
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 space-y-4">
+<div class="flex items-center justify-between">
+<h3 class="font-headline-sm text-headline-sm text-primary-container">WorkBuddy</h3>
+<button class="bg-surface-container-lowest border border-outline-variant text-primary-container font-label-sm text-label-sm px-3 py-1.5 rounded-lg inline-flex items-center gap-1.5 hover:bg-surface-container-low transition-colors duration-150 focus:outline-2 focus:outline-secondary-container focus:outline-offset-2" onclick="copyCodeBlock(this)" type="button">
+<span class="material-symbols-outlined text-[16px]">content_copy</span>
+<span>复制</span>
+</button>
+</div>
+<pre class="bg-surface-container-low border border-outline-variant rounded-lg p-4 overflow-x-auto font-code-md text-code-md text-primary-container"><code>{
+  "mcpServers": {
+    "vial": {
+      "command": "node",
+      "args": ["/path/to/vial/mcp/vial-mcp-server.mjs"]
+    }
+  }
+}</code></pre>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 space-y-4">
+<div class="flex items-center justify-between">
+<h3 class="font-headline-sm text-headline-sm text-primary-container">Claude Code</h3>
+<button class="bg-surface-container-lowest border border-outline-variant text-primary-container font-label-sm text-label-sm px-3 py-1.5 rounded-lg inline-flex items-center gap-1.5 hover:bg-surface-container-low transition-colors duration-150 focus:outline-2 focus:outline-secondary-container focus:outline-offset-2" onclick="copyCodeBlock(this)" type="button">
+<span class="material-symbols-outlined text-[16px]">content_copy</span>
+<span>复制</span>
+</button>
+</div>
+<pre class="bg-surface-container-low border border-outline-variant rounded-lg p-4 overflow-x-auto font-code-md text-code-md text-primary-container"><code>claude mcp add vial -- node /path/to/vial/mcp/vial-mcp-server.mjs</code></pre>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 space-y-4">
+<div class="flex items-center justify-between">
+<h3 class="font-headline-sm text-headline-sm text-primary-container">Codex</h3>
+<button class="bg-surface-container-lowest border border-outline-variant text-primary-container font-label-sm text-label-sm px-3 py-1.5 rounded-lg inline-flex items-center gap-1.5 hover:bg-surface-container-low transition-colors duration-150 focus:outline-2 focus:outline-secondary-container focus:outline-offset-2" onclick="copyCodeBlock(this)" type="button">
+<span class="material-symbols-outlined text-[16px]">content_copy</span>
+<span>复制</span>
+</button>
+</div>
+<pre class="bg-surface-container-low border border-outline-variant rounded-lg p-4 overflow-x-auto font-code-md text-code-md text-primary-container"><code>codex mcp add vial -- node /path/to/vial/mcp/vial-mcp-server.mjs</code></pre>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 space-y-4">
+<div class="flex items-center justify-between">
+<h3 class="font-headline-sm text-headline-sm text-primary-container">Cursor</h3>
+<button class="bg-surface-container-lowest border border-outline-variant text-primary-container font-label-sm text-label-sm px-3 py-1.5 rounded-lg inline-flex items-center gap-1.5 hover:bg-surface-container-low transition-colors duration-150 focus:outline-2 focus:outline-secondary-container focus:outline-offset-2" onclick="copyCodeBlock(this)" type="button">
+<span class="material-symbols-outlined text-[16px]">content_copy</span>
+<span>复制</span>
+</button>
+</div>
+<pre class="bg-surface-container-low border border-outline-variant rounded-lg p-4 overflow-x-auto font-code-md text-code-md text-primary-container"><code>{
+  "mcpServers": {
+    "vial": {
+      "command": "node",
+      "args": ["/path/to/vial/mcp/vial-mcp-server.mjs"]
+    }
+  }
+}</code></pre>
+</div>
+</div>
+</section>
+<section class="space-y-6" id="example">
+<h2 class="font-headline-md text-headline-md text-primary-container">用法示例</h2>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 space-y-6">
+<div class="flex items-start gap-4">
+<span class="shrink-0 w-10 text-right font-label-sm text-label-sm text-on-surface-variant pt-0.5">AI</span>
+<p class="font-body-md text-body-md text-on-surface">我需要登录你的后台排查订单同步异常。请在这个链接里填写账号密码，填完把 cl1.… 令牌发给我，密码不会进入对话。</p>
+</div>
+<div class="border-t border-outline-variant"></div>
+<div class="flex items-start gap-4">
+<span class="shrink-0 w-10 text-right font-label-sm text-label-sm text-secondary pt-0.5">用户</span>
+<p class="font-code-md text-code-md text-primary-container break-all">cl1.abC123xYz.rO7TnP.qW2LmN9.vK4JhG8.sD3fB6xQ1zL</p>
+</div>
+<div class="border-t border-outline-variant"></div>
+<div class="flex items-start gap-4">
+<span class="shrink-0 w-10 text-right font-label-sm text-label-sm text-on-surface-variant pt-0.5">AI</span>
+<p class="font-body-md text-body-md text-on-surface">已收到。我用 <code class="font-code-md text-code-md bg-surface-container-low px-1.5 py-0.5 rounded">vial_use</code> 登录，明文只进入子进程，不写入对话。</p>
+</div>
+</div>
+</section>
+<section class="space-y-6" id="rules">
+<h2 class="font-headline-md text-headline-md text-primary-container">安全约定</h2>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 space-y-2">
+<span class="font-code-sm text-code-sm text-secondary-container" style="color: #F5A524;">01</span>
+<p class="font-headline-sm text-headline-sm text-primary-container">口令与私钥永不进入聊天</p>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 space-y-2">
+<span class="font-code-sm text-code-sm text-secondary-container" style="color: #F5A524;">02</span>
+<p class="font-headline-sm text-headline-sm text-primary-container">优先用 vial_use，而非 vial_reveal</p>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 space-y-2">
+<span class="font-code-sm text-code-sm text-secondary-container" style="color: #F5A524;">03</span>
+<p class="font-headline-sm text-headline-sm text-primary-container">用完调用 vial_forget</p>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 space-y-2">
+<span class="font-code-sm text-code-sm text-secondary-container" style="color: #F5A524;">04</span>
+<p class="font-headline-sm text-headline-sm text-primary-container">提醒对方改密码</p>
+</div>
+</div>
+</section>
+<section class="space-y-6" id="troubleshooting">
+<h2 class="font-headline-md text-headline-md text-primary-container">排错</h2>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="border-b border-outline-variant bg-surface-container-low">
+<th class="py-3.5 px-6 font-label-sm text-label-sm text-on-surface-variant w-1/3">现象</th>
+<th class="py-3.5 px-6 font-label-sm text-label-sm text-on-surface-variant">处理</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant">
+<tr>
+<td class="py-4 px-6 font-body-md text-body-md text-primary-container font-medium">找不到本机私钥</td>
+<td class="py-4 px-6 font-body-md text-body-md text-on-surface">私钥在另一台机器或已被 forget 销毁，重新生成请求</td>
+</tr>
+<tr>
+<td class="py-4 px-6 font-body-md text-body-md text-primary-container font-medium">解密失败</td>
+<td class="py-4 px-6 font-body-md text-body-md text-on-surface">令牌可能被截断，请对方重新完整复制一次</td>
+</tr>
+<tr>
+<td class="py-4 px-6 font-body-md text-body-md text-primary-container font-medium">按钮点了没反应</td>
+<td class="py-4 px-6 font-body-md text-body-md text-on-surface">当前环境不是安全上下文，请用 Chrome 双击打开文件或访问 https</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</main>
+<footer class="w-full bg-surface border-t border-outline-variant">
+<div class="w-full max-w-5xl mx-auto px-8 py-8 flex items-center justify-between">
+<span class="font-body-sm text-body-sm text-on-surface-variant">© 2026 Vial 瓶中信</span>
+</div>
+</footer>
+<script>
+    const defaultMcpConfig = `{
+  "mcpServers": {
+    "vial": {
+      "command": "node",
+      "args": ["/path/to/vial/mcp/vial-mcp-server.mjs"]
+    }
+  }
+}`;
+
+    function setCopiedState(button, originalHtml) {
+      button.innerHTML = '<span class="material-symbols-outlined text-[16px]">check</span><span>已复制</span>';
+      setTimeout(() => {
+        button.innerHTML = originalHtml;
+      }, 1800);
+    }
+
+    function copyHeroConfig(button) {
+      const originalHtml = button.innerHTML;
+      navigator.clipboard.writeText(defaultMcpConfig).then(() => {
+        setCopiedState(button, originalHtml);
+      });
+    }
+
+    function copyCodeBlock(button) {
+      const card = button.closest('div').parentElement;
+      const code = card.querySelector('pre code').innerText;
+      const originalHtml = button.innerHTML;
+      navigator.clipboard.writeText(code).then(() => {
+        setCopiedState(button, originalHtml);
+      });
+    }
+  </script>
+</body></html>

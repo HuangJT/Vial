@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Vial 瓶中信 — 查看返回凭据</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Noto+Sans+SC:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "background": "#f8f9fc",
+            "on-secondary-fixed": "#2a1800",
+            "on-tertiary-fixed-variant": "#56441e",
+            "on-tertiary-fixed": "#261a00",
+            "inverse-on-surface": "#f0f1f4",
+            "on-surface-variant": "#46464d",
+            "tertiary-fixed-dim": "#ddc392",
+            "primary-fixed": "#dfe0ff",
+            "secondary-fixed-dim": "#ffb957",
+            "surface-container-highest": "#e1e2e5",
+            "secondary-fixed": "#ffddb5",
+            "error": "#ba1a1a",
+            "tertiary-fixed": "#fbdfac",
+            "outline-variant": "#c7c5ce",
+            "on-secondary-fixed-variant": "#643f00",
+            "surface-bright": "#f8f9fc",
+            "surface-variant": "#e1e2e5",
+            "on-error-container": "#93000a",
+            "on-surface": "#191c1e",
+            "surface-container-lowest": "#ffffff",
+            "surface-dim": "#d9dadd",
+            "primary-fixed-dim": "#c1c4e9",
+            "surface": "#f8f9fc",
+            "secondary": "#835400",
+            "on-error": "#ffffff",
+            "on-tertiary-container": "#9c865a",
+            "surface-container": "#edeef1",
+            "on-background": "#191c1e",
+            "inverse-surface": "#2e3133",
+            "outline": "#77767e",
+            "tertiary": "#100900",
+            "on-secondary-container": "#6c4400",
+            "error-container": "#ffdad6",
+            "surface-container-high": "#e7e8eb",
+            "on-tertiary": "#ffffff",
+            "secondary-container": "#ffad2e",
+            "surface-container-low": "#f2f3f6",
+            "primary-container": "#1b1f3b",
+            "on-primary": "#ffffff",
+            "surface-tint": "#595c7c",
+            "primary": "#040723",
+            "on-primary-fixed": "#151935",
+            "on-primary-container": "#8386a8",
+            "inverse-primary": "#c1c4e9",
+            "on-primary-fixed-variant": "#414563",
+            "on-secondary": "#ffffff",
+            "tertiary-container": "#2d1f00"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-xl": "2rem",
+            "space-xs": "0.25rem",
+            "space-lg": "1.5rem",
+            "gutter": "1.5rem",
+            "margin": "2rem",
+            "space-md": "1rem",
+            "space-sm": "0.5rem"
+          },
+          "fontFamily": {
+            "code-md": [
+              "\"JetBrains Mono, monospace\""
+            ],
+            "headline-lg": [
+              "\"Inter, Noto Sans SC, sans-serif\""
+            ],
+            "headline-md": [
+              "\"Inter, Noto Sans SC, sans-serif\""
+            ],
+            "code-sm": [
+              "\"JetBrains Mono, monospace\""
+            ],
+            "body-lg": [
+              "\"Inter, Noto Sans SC, sans-serif\""
+            ],
+            "label-sm": [
+              "\"Inter, Noto Sans SC, sans-serif\""
+            ],
+            "label-md": [
+              "\"Inter, Noto Sans SC, sans-serif\""
+            ],
+            "body-md": [
+              "\"Inter, Noto Sans SC, sans-serif\""
+            ],
+            "headline-lg-mobile": [
+              "\"Inter, Noto Sans SC, sans-serif\""
+            ],
+            "headline-sm": [
+              "\"Inter, Noto Sans SC, sans-serif\""
+            ],
+            "body-sm": [
+              "\"Inter, Noto Sans SC, sans-serif\""
+            ]
+          },
+          "fontSize": {
+            "code-md": [
+              "14px",
+              {
+                "lineHeight": "22px",
+                "fontWeight": "400"
+              }
+            ],
+            "headline-lg": [
+              "32px",
+              {
+                "lineHeight": "40px",
+                "letterSpacing": "-0.02em",
+                "fontWeight": "600"
+              }
+            ],
+            "headline-md": [
+              "24px",
+              {
+                "lineHeight": "32px",
+                "letterSpacing": "-0.015em",
+                "fontWeight": "600"
+              }
+            ],
+            "code-sm": [
+              "12px",
+              {
+                "lineHeight": "18px",
+                "fontWeight": "500"
+              }
+            ],
+            "body-lg": [
+              "16px",
+              {
+                "lineHeight": "24px",
+                "fontWeight": "400"
+              }
+            ],
+            "label-sm": [
+              "12px",
+              {
+                "lineHeight": "16px",
+                "letterSpacing": "0.01em",
+                "fontWeight": "500"
+              }
+            ],
+            "label-md": [
+              "13px",
+              {
+                "lineHeight": "18px",
+                "fontWeight": "500"
+              }
+            ],
+            "body-md": [
+              "14px",
+              {
+                "lineHeight": "22px",
+                "fontWeight": "400"
+              }
+            ],
+            "headline-lg-mobile": [
+              "26px",
+              {
+                "lineHeight": "34px",
+                "letterSpacing": "-0.015em",
+                "fontWeight": "600"
+              }
+            ],
+            "headline-sm": [
+              "18px",
+              {
+                "lineHeight": "26px",
+                "letterSpacing": "-0.01em",
+                "fontWeight": "600"
+              }
+            ],
+            "body-sm": [
+              "13px",
+              {
+                "lineHeight": "20px",
+                "fontWeight": "400"
+              }
+            ]
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-background text-primary-container min-h-screen flex flex-col antialiased">
+<header class="w-full bg-surface">
+<div class="flex justify-between items-center w-full max-w-3xl mx-auto px-8 py-6">
+<div class="flex items-center gap-3">
+<svg aria-hidden="true" class="text-primary-container shrink-0" fill="none" height="24" viewbox="0 0 24 24" width="24">
+<path d="M9 3H15M10 3V8.5L5.2 16.8C4.6 17.8 5.3 19 6.5 19H17.5C18.7 19 19.4 17.8 18.8 16.8L14 8.5V3" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"></path>
+<path d="M7.5 14H16.5" stroke="#F5A524" stroke-linecap="round" stroke-width="1.75"></path>
+</svg>
+<span class="text-headline-sm font-headline-sm font-semibold text-primary-container tracking-tight">Vial 瓶中信</span>
+</div>
+<div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant">
+<span class="w-2 h-2 rounded-full bg-secondary-container"></span>
+<span class="text-label-sm font-label-sm text-on-surface-variant">本地解密</span>
+</div>
+</div>
+</header>
+<main class="flex-1 w-full max-w-3xl mx-auto px-8 py-8 flex flex-col gap-8">
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-8">
+<div class="mb-6">
+<h1 class="text-headline-sm font-headline-sm text-primary-container mb-2">输入口令以解密</h1>
+<p class="text-body-sm font-body-sm text-on-surface-variant">这是你生成请求时自己设置的口令。</p>
+</div>
+<form class="flex flex-col gap-5" onsubmit="return false;">
+<div>
+<label class="sr-only" for="passphrase-input">解密口令</label>
+<div class="relative flex items-center">
+<input class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg px-3.5 py-3 pr-11 text-code-md font-code-md text-primary-container placeholder:text-on-surface-variant focus:outline-none focus:border-secondary-container focus:ring-2 focus:ring-secondary-container/20" id="passphrase-input" placeholder="请输入解密口令" type="password" value="vial-secret-passphrase"/>
+<button aria-label="显示或隐藏口令" class="absolute right-3 text-on-surface-variant hover:text-primary-container transition-colors duration-150 focus:outline-2 focus:outline-secondary-container focus:outline-offset-2 rounded" id="toggle-passphrase" type="button">
+<span class="material-symbols-outlined text-[20px] leading-none" id="toggle-icon">visibility</span>
+</button>
+</div>
+</div>
+<button class="w-full bg-secondary-container text-primary-container font-label-md text-label-md font-semibold py-3 px-5 rounded-lg hover:opacity-95 transition-opacity duration-150 focus:outline-2 focus:outline-secondary-container focus:outline-offset-2" type="submit">
+          解密查看
+        </button>
+</form>
+</section>
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-8">
+<div class="flex items-center justify-between mb-6">
+<h2 class="text-headline-sm font-headline-sm text-primary-container">已解密</h2>
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-surface-container-low border border-outline-variant text-label-sm font-label-sm text-on-surface-variant">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary-container"></span>
+          明文仅在当前页面展示
+        </span>
+</div>
+<dl class="divide-y divide-outline-variant border-t border-b border-outline-variant">
+<div class="py-3 grid grid-cols-1 sm:grid-cols-4 gap-2 sm:gap-4 items-baseline">
+<dt class="text-label-sm font-label-sm text-on-surface-variant">用途</dt>
+<dd class="sm:col-span-3 text-body-md font-body-md text-primary-container">排查订单同步异常，需要登录后台</dd>
+</div>
+<div class="py-3 grid grid-cols-1 sm:grid-cols-4 gap-2 sm:gap-4 items-baseline">
+<dt class="text-label-sm font-label-sm text-on-surface-variant">请求方</dt>
+<dd class="sm:col-span-3 text-body-md font-body-md text-primary-container">张工 · 技术支持</dd>
+</div>
+<div class="py-3 grid grid-cols-1 sm:grid-cols-4 gap-2 sm:gap-4 items-baseline">
+<dt class="text-label-sm font-label-sm text-on-surface-variant">说明</dt>
+<dd class="sm:col-span-3 text-body-md font-body-md text-primary-container">仅用于查看日志，排查完请立即修改密码</dd>
+</div>
+<div class="py-3 grid grid-cols-1 sm:grid-cols-4 gap-2 sm:gap-4 items-baseline">
+<dt class="text-label-sm font-label-sm text-on-surface-variant">系统</dt>
+<dd class="sm:col-span-3 text-code-md font-code-md text-primary-container break-all">https://admin.example.com</dd>
+</div>
+<div class="py-3 grid grid-cols-1 sm:grid-cols-4 gap-2 sm:gap-4 items-baseline">
+<dt class="text-label-sm font-label-sm text-on-surface-variant">账号</dt>
+<dd class="sm:col-span-3 text-code-md font-code-md text-primary-container break-all" id="credential-account">demo_customer_a</dd>
+</div>
+<div class="py-3 grid grid-cols-1 sm:grid-cols-4 gap-2 sm:gap-4 items-baseline">
+<dt class="text-label-sm font-label-sm text-on-surface-variant">密码</dt>
+<dd class="sm:col-span-3 text-code-md font-code-md text-primary-container break-all" id="credential-password">P@ssw0rd-测试-123</dd>
+</div>
+<div class="py-3 grid grid-cols-1 sm:grid-cols-4 gap-2 sm:gap-4 items-baseline">
+<dt class="text-label-sm font-label-sm text-on-surface-variant">备注</dt>
+<dd class="sm:col-span-3 text-body-md font-body-md text-primary-container">临时只读账号</dd>
+</div>
+<div class="py-3 grid grid-cols-1 sm:grid-cols-4 gap-2 sm:gap-4 items-baseline">
+<dt class="text-label-sm font-label-sm text-on-surface-variant">填写时间</dt>
+<dd class="sm:col-span-3 text-code-sm font-code-sm text-on-surface-variant">2026-12-09 18:12</dd>
+</div>
+</dl>
+<div class="mt-6 flex flex-wrap items-center gap-3">
+<button class="copy-btn bg-primary-container text-on-primary text-label-md font-label-md px-5 py-2.5 rounded-lg hover:opacity-90 transition-opacity duration-150 focus:outline-2 focus:outline-secondary-container focus:outline-offset-2" data-copy-target="credential-account" type="button">
+          复制账号
+        </button>
+<button class="copy-btn bg-surface-container-lowest border border-outline-variant text-primary-container text-label-md font-label-md px-5 py-2.5 rounded-lg hover:bg-surface-container-low transition-colors duration-150 focus:outline-2 focus:outline-secondary-container focus:outline-offset-2" data-copy-target="credential-password" type="button">
+          复制密码
+        </button>
+<button class="bg-surface-container-lowest border border-outline-variant text-primary-container text-label-md font-label-md px-5 py-2.5 rounded-lg hover:bg-surface-container-low transition-colors duration-150 focus:outline-2 focus:outline-secondary-container focus:outline-offset-2 sm:ml-auto" type="button">
+          清除并关闭
+        </button>
+</div>
+<div class="mt-6 border-l-4 border-secondary-container pl-4 py-1">
+<p class="text-body-sm font-body-sm text-on-surface-variant">请勿把明文粘贴到聊天记录里。用完请提醒对方改密码。</p>
+</div>
+</section>
+<section class="flex flex-col gap-3">
+<div class="flex items-center gap-2">
+<span class="text-label-sm font-label-sm text-on-surface-variant">错误状态预览</span>
+</div>
+<div class="bg-surface-container-low border border-outline-variant rounded-xl p-8">
+<div class="flex items-center gap-2.5 mb-2">
+<span class="w-2 h-2 rounded-full bg-secondary-container shrink-0"></span>
+<h3 class="text-headline-sm font-headline-sm text-primary-container">口令不正确</h3>
+</div>
+<p class="text-body-sm font-body-sm text-on-surface-variant pl-4">无法解开私钥。请确认口令后重试。</p>
+</div>
+</section>
+</main>
+<script>
+    const toggleBtn = document.getElementById('toggle-passphrase');
+    const passphraseInput = document.getElementById('passphrase-input');
+    const toggleIcon = document.getElementById('toggle-icon');
+
+    if (toggleBtn && passphraseInput && toggleIcon) {
+      toggleBtn.addEventListener('click', () => {
+        const isPassword = passphraseInput.type === 'password';
+        passphraseInput.type = isPassword ? 'text' : 'password';
+        toggleIcon.textContent = isPassword ? 'visibility_off' : 'visibility';
+      });
+    }
+
+    document.querySelectorAll('.copy-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const targetId = btn.getAttribute('data-copy-target');
+        const targetEl = document.getElementById(targetId);
+        if (!targetEl) return;
+
+        const originalText = btn.textContent.trim();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(targetEl.textContent.trim());
+        }
+        btn.textContent = '已复制';
+        setTimeout(() => {
+          btn.textContent = originalText;
+        }, 1500);
+      });
+    });
+  </script>
+</body></html>

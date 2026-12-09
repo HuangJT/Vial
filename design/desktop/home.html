@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Vial 瓶中信 — 无服务端凭证交接工具</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Noto+Sans+SC:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "primary-fixed-dim": "#c1c4e9",
+            "tertiary-container": "#2d1f00",
+            "secondary-fixed": "#ffddb5",
+            "on-tertiary": "#ffffff",
+            "primary-fixed": "#dfe0ff",
+            "surface-tint": "#595c7c",
+            "on-secondary": "#ffffff",
+            "on-primary-fixed": "#151935",
+            "surface-container-lowest": "#ffffff",
+            "on-surface-variant": "#46464d",
+            "primary": "#040723",
+            "surface-container-highest": "#e1e2e5",
+            "secondary-fixed-dim": "#ffb957",
+            "surface-bright": "#f8f9fc",
+            "surface-container-low": "#f2f3f6",
+            "primary-container": "#1b1f3b",
+            "outline": "#77767e",
+            "on-secondary-fixed-variant": "#643f00",
+            "on-error": "#ffffff",
+            "tertiary-fixed": "#fbdfac",
+            "on-primary": "#ffffff",
+            "inverse-surface": "#2e3133",
+            "error": "#ba1a1a",
+            "on-error-container": "#93000a",
+            "surface-container-high": "#e7e8eb",
+            "secondary": "#835400",
+            "secondary-container": "#ffad2e",
+            "surface-container": "#edeef1",
+            "outline-variant": "#c7c5ce",
+            "on-secondary-container": "#6c4400",
+            "tertiary-fixed-dim": "#ddc392",
+            "surface-dim": "#d9dadd",
+            "on-primary-fixed-variant": "#414563",
+            "tertiary": "#100900",
+            "on-background": "#191c1e",
+            "on-tertiary-fixed": "#261a00",
+            "inverse-on-surface": "#f0f1f4",
+            "inverse-primary": "#c1c4e9",
+            "surface-variant": "#e1e2e5",
+            "on-primary-container": "#8386a8",
+            "error-container": "#ffdad6",
+            "on-surface": "#191c1e",
+            "on-secondary-fixed": "#2a1800",
+            "on-tertiary-fixed-variant": "#56441e",
+            "background": "#f8f9fc",
+            "surface": "#f8f9fc",
+            "on-tertiary-container": "#9c865a"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "gutter": "1.5rem",
+            "space-lg": "1.5rem",
+            "margin": "2rem",
+            "space-xs": "0.25rem",
+            "space-md": "1rem",
+            "space-sm": "0.5rem",
+            "space-xl": "2rem"
+          },
+          "fontFamily": {
+            "body-sm": ["\"Inter, Noto Sans SC, sans-serif\""],
+            "code-sm": ["\"JetBrains Mono, monospace\""],
+            "headline-lg": ["\"Inter, Noto Sans SC, sans-serif\""],
+            "body-md": ["\"Inter, Noto Sans SC, sans-serif\""],
+            "headline-lg-mobile": ["\"Inter, Noto Sans SC, sans-serif\""],
+            "label-sm": ["\"Inter, Noto Sans SC, sans-serif\""],
+            "headline-sm": ["\"Inter, Noto Sans SC, sans-serif\""],
+            "headline-md": ["\"Inter, Noto Sans SC, sans-serif\""],
+            "label-md": ["\"Inter, Noto Sans SC, sans-serif\""],
+            "body-lg": ["\"Inter, Noto Sans SC, sans-serif\""],
+            "code-md": ["\"JetBrains Mono, monospace\""]
+          },
+          "fontSize": {
+            "body-sm": ["13px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "code-sm": ["12px", { "lineHeight": "18px", "fontWeight": "500" }],
+            "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "22px", "fontWeight": "400" }],
+            "headline-lg-mobile": ["26px", { "lineHeight": "34px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "label-sm": ["12px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "500" }],
+            "headline-sm": ["18px", { "lineHeight": "26px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "label-md": ["13px", { "lineHeight": "18px", "fontWeight": "500" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "code-md": ["14px", { "lineHeight": "22px", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    html {
+      scroll-behavior: smooth;
+    }
+    body {
+      font-family: "Inter", "Noto Sans SC", sans-serif;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface antialiased selection:bg-secondary-fixed selection:text-primary-container">
+<!-- TopNavBar -->
+<header class="bg-surface border-b border-outline-variant sticky top-0 z-30">
+<div class="flex justify-between items-center w-full max-w-5xl mx-auto px-8 py-4">
+<a class="flex items-center gap-3 focus:outline-2 focus:outline-secondary-container focus:outline-offset-2 rounded-lg" href="#">
+<!-- Vial Logo Mark -->
+<svg aria-hidden="true" fill="none" height="24" viewbox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+<rect fill="#F5A524" height="3" rx="1" stroke="#1B1F3B" stroke-width="1.5" width="7" x="8.5" y="2.5"></rect>
+<path d="M9.5 5.5V8.2C9.5 8.8 9.1 9.4 8.5 9.8C7.2 10.6 6.5 11.9 6.5 13.5V18.5C6.5 20.1569 7.84315 21.5 9.5 21.5H14.5C16.1569 21.5 17.5 20.1569 17.5 18.5V13.5C17.5 11.9 16.8 10.6 15.5 9.8C14.9 9.4 14.5 8.8 14.5 8.2V5.5" stroke="#1B1F3B" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"></path>
+<circle cx="12" cy="15.5" fill="#F5A524" r="2"></circle>
+</svg>
+<span class="font-headline-sm text-headline-sm font-semibold text-on-surface tracking-tight">Vial 瓶中信</span>
+</a>
+<nav aria-label="主导航" class="hidden md:flex items-center gap-8"><a class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors duration-150 focus:outline-2 focus:outline-secondary-container focus:outline-offset-2" href="#how-it-works">怎么用</a><a class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors duration-150 focus:outline-2 focus:outline-secondary-container focus:outline-offset-2" href="#security">安全</a><a class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors duration-150 focus:outline-2 focus:outline-secondary-container focus:outline-offset-2" href="#cta">AI 接入</a></nav>
+<div class="flex items-center gap-3">
+<a class="inline-flex items-center justify-center bg-secondary-container text-primary-container font-label-md text-label-md font-medium px-4 py-2.5 rounded-lg hover:bg-secondary-fixed-dim transition-colors duration-150 focus:outline-2 focus:outline-secondary-container focus:outline-offset-2" href="#cta">我要索取密码</a>
+</div>
+</div>
+</header>
+<main>
+<!-- Hero Section -->
+<section class="w-full max-w-5xl mx-auto px-8 py-16 md:py-24">
+<div class="grid grid-cols-1 md:grid-cols-12 gap-12 items-center">
+<div class="md:col-span-7 space-y-6">
+<div class="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-surface-container-lowest border border-outline-variant">
+<span class="w-2 h-2 rounded-full bg-secondary-container"></span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">无服务端 · 零账号 · 纯浏览器端加密</span>
+</div>
+<h1 class="font-headline-lg-mobile md:font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary-container">
+            把密码装进瓶里，不留在聊天里。
+          </h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-xl">
+            技术支持在群里向客户要账号密码、AI 客户端需要用户密码时，明文永不进入聊天记录。无服务端，无账号，无网络请求。
+          </p>
+<div class="flex flex-wrap items-center gap-4 pt-2">
+<a class="inline-flex items-center justify-center bg-secondary-container text-primary-container font-label-md text-label-md font-medium px-5 py-3 rounded-lg hover:bg-secondary-fixed-dim transition-colors duration-150 focus:outline-2 focus:outline-secondary-container focus:outline-offset-2" href="#cta">
+              我要索取密码
+            </a>
+<a class="inline-flex items-center justify-center bg-surface-container-lowest border border-outline-variant text-primary-container font-label-md text-label-md font-medium px-5 py-3 rounded-lg hover:bg-surface-container-low transition-colors duration-150 focus:outline-2 focus:outline-secondary-container focus:outline-offset-2" href="#how-it-works">
+              AI 客户端接入
+            </a>
+</div>
+</div>
+<!-- Minimalist SVG Illustration: Chat bubble containing a sealed vial -->
+<div class="md:col-span-5 flex justify-center md:justify-end">
+<div class="w-full max-w-sm bg-surface-container-lowest border border-outline-variant rounded-xl p-8 flex items-center justify-center">
+<svg aria-label="密封在气泡中的瓶中信示意图" fill="none" height="200" role="img" viewbox="0 0 240 200" width="240" xmlns="http://www.w3.org/2000/svg">
+<!-- Outer Chat Bubble -->
+<path d="M36 32H204C212.837 32 220 39.1634 220 48V140C220 148.837 212.837 156 204 156H86L52 178V156H36C27.1634 156 20 148.837 20 140V48C20 39.1634 27.1634 32 36 32Z" fill="#F8F9FC" stroke="#1B1F3B" stroke-linejoin="round" stroke-width="1.75"></path>
+<!-- Subtle message lines -->
+<line stroke="#C7C5CE" stroke-linecap="round" stroke-width="2" x1="44" x2="88" y1="62" y2="62"></line>
+<line stroke="#C7C5CE" stroke-linecap="round" stroke-width="2" x1="44" x2="74" y1="74" y2="74"></line>
+<line stroke="#C7C5CE" stroke-linecap="round" stroke-width="2" x1="164" x2="196" y1="126" y2="126"></line>
+<!-- Sealed Vial inside bubble -->
+<rect fill="#F5A524" height="10" rx="2" stroke="#1B1F3B" stroke-width="1.75" width="24" x="108" y="54"></rect>
+<path d="M112 64V73C112 75.2 110.8 77.2 108.9 78.4C104.2 81.4 101 86.6 101 92.5V122C101 128.627 106.373 134 113 134H127C133.627 134 139 128.627 139 122V92.5C139 86.6 135.8 81.4 131.1 78.4C129.2 77.2 128 75.2 128 73V64" fill="#FFFFFF" stroke="#1B1F3B" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"></path>
+<!-- Amber dot inside vial -->
+<circle cx="120" cy="108" fill="#F5A524" r="6"></circle>
+<line stroke="#E3E6EA" stroke-linecap="round" stroke-width="1.5" x1="109" x2="131" y1="90" y2="90"></line>
+</svg>
+</div>
+</div>
+</div>
+</section>
+<!-- Problem Section -->
+<section class="w-full max-w-5xl mx-auto px-8 py-12 md:py-16">
+<div class="mb-8">
+<h2 class="font-headline-md text-headline-md text-primary-container">为什么不能直接发在聊天里</h2>
+<p class="font-body-md text-body-md text-on-surface-variant mt-2">每一次随手粘贴，都会在不受控的地方留下永久副本。</p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+<article class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 space-y-4">
+<div class="w-10 h-10 rounded-lg bg-surface-container-low border border-outline-variant flex items-center justify-center text-primary-container"><svg fill="none" height="24" stroke="#1B1F3B" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg></div>
+<h3 class="font-headline-sm text-headline-sm text-primary-container">群聊会记住一切</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">明文永久留在聊天记录、搜索与备份里，任何人随时可以回溯检索。</p>
+</article>
+<article class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 space-y-4">
+<div class="w-10 h-10 rounded-lg bg-surface-container-low border border-outline-variant flex items-center justify-center text-primary-container"><svg fill="none" height="24" stroke="#1B1F3B" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><rect height="16" rx="2" width="20" x="2" y="4"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg></div>
+<h3 class="font-headline-sm text-headline-sm text-primary-container">邮件会留存多年</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">双方收件箱、邮件服务器、归档备份各留一份，生命周期完全失控。</p>
+</article>
+<article class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 space-y-4">
+<div class="w-10 h-10 rounded-lg bg-surface-container-low border border-outline-variant flex items-center justify-center text-primary-container"><svg fill="none" height="24" stroke="#1B1F3B" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><rect height="16" rx="2" width="20" x="2" y="4"></rect><polyline points="7 10 10 13 7 16"></polyline><line x1="12" x2="17" y1="16" y2="16"></line></svg></div>
+<h3 class="font-headline-sm text-headline-sm text-primary-container">AI 会把它写进上下文</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">贴进对话就进入模型上下文与会话历史，难以从日志中彻底抹除。</p>
+</article>
+</div>
+</section>
+<!-- How It Works Section -->
+<section class="w-full max-w-5xl mx-auto px-8 py-12 md:py-16" id="how-it-works">
+<div class="mb-8">
+<h2 class="font-headline-md text-headline-md text-primary-container">工作原理</h2>
+<p class="font-body-md text-body-md text-on-surface-variant mt-2">三步完成一次无服务端加密交接，全程不经过任何第三方服务器。</p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 space-y-4">
+<div class="flex items-center justify-between">
+<span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-primary-container text-on-primary font-code-sm text-code-sm">1</span>
+<span class="font-code-sm text-code-sm text-on-surface-variant">请求方</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-primary-container">设置口令，复制链接发给对方</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">在本地浏览器输入临时口令，生成包含公钥的请求链接并发送。</p>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 space-y-4">
+<div class="flex items-center justify-between">
+<span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-secondary-container text-primary-container font-code-sm text-code-sm">2</span>
+<span class="font-code-sm text-code-sm text-on-surface-variant">填写方</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-primary-container">对方在浏览器里填写，复制回传链接</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">对方无需知道口令，填写密码后浏览器自动用公钥加密生成回传链接。</p>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 space-y-4">
+<div class="flex items-center justify-between">
+<span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-primary-container text-on-primary font-code-sm text-code-sm">3</span>
+<span class="font-code-sm text-code-sm text-on-surface-variant">请求方</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-primary-container">你打开链接，输入口令查看</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">在本地输入第一步设置的口令，即时解密查看明文凭证。</p>
+</div>
+</div>
+</section>
+<!-- Why It Is Safe Section -->
+<section class="w-full max-w-5xl mx-auto px-8 py-12 md:py-16" id="security">
+<div class="mb-8">
+<h2 class="font-headline-md text-headline-md text-primary-container">为什么安全</h2>
+<p class="font-body-md text-body-md text-on-surface-variant mt-2">用密码学与零服务端架构替代口头承诺。</p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 space-y-2">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-secondary-container"></span>
+<h3 class="font-headline-sm text-headline-sm text-primary-container">链接可以公开</h3>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant">请求链接与回传链接都只是密文，即使发在公开群聊中也不会泄露明文。</p>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 space-y-2">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-secondary-container"></span>
+<h3 class="font-headline-sm text-headline-sm text-primary-container">对方不需要知道口令</h3>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant">只用公钥加密。填写方只需粘贴密码并回传，无需额外沟通解密口令。</p>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 space-y-2">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-secondary-container"></span>
+<h3 class="font-headline-sm text-headline-sm text-primary-container">没有服务器</h3>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant">无账号、无存储、无网络请求。所有加解密运算均在本地浏览器内存中完成。</p>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 space-y-2">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-secondary-container"></span>
+<h3 class="font-headline-sm text-headline-sm text-primary-container">做不到的事我们也写出来</h3>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant">不夸大安全边界，明确列出无状态架构下的使用限制与风险提示。</p>
+</div>
+</div>
+</section>
+<!-- Comparison Table Section -->
+<section class="w-full max-w-5xl mx-auto px-8 py-12 md:py-16" id="comparison">
+<div class="mb-8">
+<h2 class="font-headline-md text-headline-md text-primary-container">方案对比</h2>
+<p class="font-body-md text-body-md text-on-surface-variant mt-2">不同凭证交接方式的核心差异。</p>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden">
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="border-b border-outline-variant bg-surface-container-low">
+<th class="py-4 px-6 font-label-md text-label-md text-on-surface-variant">对比维度</th>
+<th class="py-4 px-6 font-label-md text-label-md text-on-surface-variant">直接在群里发</th>
+<th class="py-4 px-6 font-label-md text-label-md text-on-surface-variant">一次性链接工具</th>
+<th class="py-4 px-6 font-label-md text-label-md text-on-surface-variant">密码管理器</th>
+<th class="py-4 px-6 font-label-md text-label-md text-primary-container font-semibold">Vial</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant">
+<tr>
+<td class="py-4 px-6 font-body-md text-body-md text-primary-container font-medium">明文是否留在聊天</td>
+<td class="py-4 px-6 font-body-md text-body-md text-on-surface-variant">是</td>
+<td class="py-4 px-6 font-body-md text-body-md text-on-surface-variant">否</td>
+<td class="py-4 px-6 font-body-md text-body-md text-on-surface-variant">否</td>
+<td class="py-4 px-6 font-body-md text-body-md text-primary-container font-medium">否</td>
+</tr>
+<tr>
+<td class="py-4 px-6 font-body-md text-body-md text-primary-container font-medium">链接能否公开</td>
+<td class="py-4 px-6 font-body-md text-body-md text-on-surface-variant">不适用</td>
+<td class="py-4 px-6 font-body-md text-body-md text-on-surface-variant">不能（谁点谁看）</td>
+<td class="py-4 px-6 font-body-md text-body-md text-on-surface-variant">需登录权限</td>
+<td class="py-4 px-6 font-body-md text-body-md text-primary-container font-medium">可以（纯密文）</td>
+</tr>
+<tr>
+<td class="py-4 px-6 font-body-md text-body-md text-primary-container font-medium">对方是否需要知道秘密</td>
+<td class="py-4 px-6 font-body-md text-body-md text-on-surface-variant">否</td>
+<td class="py-4 px-6 font-body-md text-body-md text-on-surface-variant">否</td>
+<td class="py-4 px-6 font-body-md text-body-md text-on-surface-variant">需双方同平台账号</td>
+<td class="py-4 px-6 font-body-md text-body-md text-primary-container font-medium">否（仅用公钥）</td>
+</tr>
+<tr>
+<td class="py-4 px-6 font-body-md text-body-md text-primary-container font-medium">是否需要服务端</td>
+<td class="py-4 px-6 font-body-md text-body-md text-on-surface-variant">是（聊天平台）</td>
+<td class="py-4 px-6 font-body-md text-body-md text-on-surface-variant">是</td>
+<td class="py-4 px-6 font-body-md text-body-md text-on-surface-variant">是</td>
+<td class="py-4 px-6 font-body-md text-body-md text-primary-container font-medium">否（零服务端）</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<!-- Honest Limits Section -->
+<section class="w-full max-w-5xl mx-auto px-8 py-12 md:py-16" id="limits">
+<div class="bg-surface-container-lowest border border-outline-variant border-l-4 border-l-secondary-container rounded-xl p-6 md:p-8 space-y-6">
+<div class="space-y-1">
+<span class="font-label-sm text-label-sm text-secondary uppercase">诚实边界</span>
+<h2 class="font-headline-sm text-headline-sm text-primary-container">使用前请了解的限制</h2>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6 pt-2">
+<div class="space-y-1">
+<h3 class="font-label-md text-label-md text-primary-container font-semibold">没有阅后即焚</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">无服务端即无状态，无法在远端销毁已发出的密文链接。</p>
+</div>
+<div class="space-y-1">
+<h3 class="font-label-md text-label-md text-primary-container font-semibold">口令可被离线爆破</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">8 位是下限，建议随机 16 位以上口令以抵御离线猜测。</p>
+</div>
+<div class="space-y-1">
+<h3 class="font-label-md text-label-md text-primary-container font-semibold">口令丢了找不回来</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">没有账号系统与找回机制，忘记口令将无法解密回传内容。</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Bottom CTA Band -->
+<section class="w-full max-w-5xl mx-auto px-8 py-16 md:py-20" id="cta">
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-8 md:p-12 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+<div class="space-y-2">
+<h2 class="font-headline-md text-headline-md text-primary-container">把密码装进瓶里，不留在聊天里。</h2>
+<p class="font-body-md text-body-md text-on-surface-variant">打开即用，无需注册，所有加密在本地完成。</p>
+</div>
+<div class="flex flex-wrap items-center gap-4 shrink-0">
+<a class="inline-flex items-center justify-center bg-secondary-container text-primary-container font-label-md text-label-md font-medium px-5 py-3 rounded-lg hover:bg-secondary-fixed-dim transition-colors duration-150 focus:outline-2 focus:outline-secondary-container focus:outline-offset-2" href="#">
+            我要索取密码
+          </a>
+<a class="inline-flex items-center justify-center bg-surface-container-lowest border border-outline-variant text-primary-container font-label-md text-label-md font-medium px-5 py-3 rounded-lg hover:bg-surface-container-low transition-colors duration-150 focus:outline-2 focus:outline-secondary-container focus:outline-offset-2" href="#how-it-works">
+            AI 客户端接入
+          </a>
+</div>
+</div>
+</section>
+</main>
+<!-- Minimal Footer -->
+<footer class="bg-surface border-t border-outline-variant">
+<div class="flex flex-col sm:flex-row justify-between items-center w-full max-w-5xl mx-auto px-8 py-8 gap-4">
+<p class="font-body-sm text-body-sm text-on-surface-variant">© 2026 Vial 瓶中信. 保留所有权利。</p>
+<div class="flex items-center gap-6">
+<a class="font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface transition-colors duration-150 focus:outline-2 focus:outline-secondary-container focus:outline-offset-2" href="#">隐私声明</a>
+<a class="font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface transition-colors duration-150 focus:outline-2 focus:outline-secondary-container focus:outline-offset-2" href="#">安全白皮书</a>
+<a class="font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface transition-colors duration-150 focus:outline-2 focus:outline-secondary-container focus:outline-offset-2" href="#">开源协议</a>
+</div>
+</div>
+</footer>
+</body></html>
