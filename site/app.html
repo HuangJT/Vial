@@ -5,40 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'; connect-src 'none'">
 <meta name="color-scheme" content="light dark">
-<script>
-(function () {
-  try {
-    if (location.protocol !== 'http:' && location.protocol !== 'https:') return;
-    var path = location.pathname.replace(/\\/g, '/');
-    var isMobilePath = /\/m\/[^/]*$/.test(path);
-    var q = new URLSearchParams(location.search);
-    var forced = q.get('v');
-    if (forced === 'd' || forced === 'm') return;
-    var ua = navigator.userAgent || '';
-    var uaMobile = /Android|iPhone|iPad|iPod|Mobile|Windows Phone|BlackBerry|Opera Mini/i.test(ua);
-    var coarse = (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || navigator.maxTouchPoints > 0;
-    var mobile = uaMobile || (coarse && window.innerWidth <= 767);
-    var target = null;
-    if (mobile && !isMobilePath) {
-      if (/(^|\/)index\.html$|\/$/.test(path) || !/\.html$/.test(path)) target = 'm/index.html';
-      else if (/\/app\.html$/.test(path)) {
-        var h = location.hash || '';
-        target = /[#&]r=/.test(h) ? 'm/fill.html' : /[#&]c=/.test(h) ? 'm/view.html' : 'm/request.html';
-      }
-    } else if (!mobile && isMobilePath) {
-      target = '../app.html';
-    }
-    if (!target) return;
-    var base = path.replace(/[^/]*$/, '');
-    var url = new URL(target, location.origin + base);
-    var nq = new URLSearchParams(location.search);
-    nq.set('v', mobile ? 'm' : 'd');
-    url.search = nq.toString();
-    url.hash = location.hash;
-    location.replace(url.toString());
-  } catch (e) {}
-})();
-</script>
 <title>Vial 瓶中信 · 把密码装进瓶里，不留在聊天里</title>
 <style>
 /* Vial 设计令牌（与 brand/BRAND.md、Stitch 设计系统对齐）
@@ -49,7 +15,6 @@
   --ink: #1B1F3B;
   --ink-2: #2A3056;
   --amber: #F5A524;
-  --amber-soft: rgba(245, 165, 36, .12);
   --amber-ink: #1B1F3B;
   --canvas: #F7F8FB;
   --card: #FFFFFF;
@@ -273,16 +238,11 @@ body { padding: var(--s-5) 0 var(--s-8); }
 .topbar { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); margin-bottom: var(--s-5); }
 .brand { display: inline-flex; align-items: center; gap: var(--s-2); font-weight: 600; color: var(--ink); text-decoration: none; }
 .brand svg { width: 28px; height: 28px; flex: none; }
-.switch-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--s-3); color: var(--amber); font-size: var(--t-sm); font-weight: 600; text-decoration: none; border: 1px solid var(--border); border-radius: var(--r-ctl); }
-.mobile-nav { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s-2); margin-bottom: var(--s-4); }
-.mobile-nav a { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 var(--s-2); text-align: center; font-size: var(--t-sm); color: var(--muted); text-decoration: none; border: 1px solid var(--border); border-radius: var(--r-ctl); }
-.mobile-nav a[aria-current="page"] { color: var(--ink); border-color: var(--amber); background: var(--amber-soft); font-weight: 600; }
 .plain { font-family: var(--font-mono); font-size: var(--t-sm); word-break: break-all; }
 .token { width: 100%; min-height: 92px; font-family: var(--font-mono); font-size: 16px; line-height: 1.5; }
 @media (max-width: 640px) {
   body { padding: var(--s-4) 0 var(--s-7); }
   .topbar { margin-bottom: var(--s-4); }
-  .mobile-nav { grid-template-columns: repeat(2, 1fr); }
 }
 </style>
 </head>
@@ -304,16 +264,7 @@ body { padding: var(--s-5) 0 var(--s-8); }
       <span>Vial 瓶中信</span>
     </div>
     <span class="chip">本地加密 · 不联网</span>
-    <a class="switch-link hide" id="toMobile" href="m/request.html?v=m">移动版</a>
-    <a class="switch-link hide" id="toDesktop" href="../app.html?v=d">桌面版</a>
   </div>
-
-  <nav class="mobile-nav hide" id="mobileNav" aria-label="移动版导航">
-    <a href="./index.html" id="nav-home">首页</a>
-    <a href="./request.html" id="nav-request">索取</a>
-    <a href="./fill.html" id="nav-fill">填写</a>
-    <a href="./view.html" id="nav-view">查看</a>
-  </nav>
 
   <div id="bootWarn" class="card banner banner--err">
     <strong>页面脚本没有运行。</strong>如果这条提示一直显示，说明当前预览环境禁用了页面脚本。
@@ -1023,13 +974,6 @@ body { padding: var(--s-5) 0 var(--s-8); }
   const DEFAULT_FIELDS = ['system', 'account', 'password', 'note'];
   const state = { mode: 'create', cfg: null, req: null, token: null, v1: false, lastPayload: null };
   let inputs = {};
-  let cfg = null; // 页面配置：v1 内嵌配置，或独立移动版的 { role }
-  try {
-    const raw = $('vial-config').textContent.trim();
-    if (raw && raw !== 'null') cfg = JSON.parse(raw);
-  } catch (e) {
-    cfg = null;
-  }
 
   /* ------------------------------------------------------------ 环境诊断 */
 
@@ -1116,18 +1060,6 @@ body { padding: var(--s-5) 0 var(--s-8); }
       return location.origin + location.pathname;
     }
     return '';
-  }
-
-  // 独立移动版里，索取页产出的链接要指向 fill.html，填写页产出的链接要指向 view.html。
-  // 桌面单页版保持指向 app.html 自身（由 #r= / #c= 路由）。
-  function linkBase(target) {
-    if (!target) return currentBase();
-    if (location.protocol !== 'http:' && location.protocol !== 'https:') return '';
-    const u = new URL(location.href);
-    u.search = '';
-    u.hash = '';
-    u.pathname = u.pathname.replace(/[^/]*$/, target);
-    return u.toString();
   }
 
   /**
@@ -1258,7 +1190,7 @@ body { padding: var(--s-5) 0 var(--s-8); }
     $('c_show').textContent = isPwd ? '隐藏' : '显示';
   };
 
-  $('c_base').value = linkBase(cfg && cfg.role === 'request' ? 'fill.html' : null);
+  $('c_base').value = currentBase();
 
   $('c_create').onclick = async () => {
     if (cryptoGuard()) return;
@@ -1300,7 +1232,7 @@ body { padding: var(--s-5) 0 var(--s-8); }
         fields: DEFAULT_FIELDS
       });
       const code = Core.encodeRequest(req);
-      const base = ($('c_base').value.trim() || '').replace(/[?#].*$/, '');
+      const base = ($('c_base').value.trim() || '').replace(/#.*$/, '');
       const link = base ? base + '#r=' + code : '';
       $('c_outLink').value = link || '（未填写页面地址，无法生成可点击链接——请把本页面文件连同下方请求码一起发给对方）';
       $('c_outCode').value = code;
@@ -1483,7 +1415,7 @@ body { padding: var(--s-5) 0 var(--s-8); }
             payload
           })
         : await Core.sealForRequest({ request: state.req, payload });
-      const base = linkBase(cfg && cfg.role === 'fill' ? 'view.html' : null);
+      const base = currentBase();
       $('f_outLink').value = base ? base + '#c=' + token : '（当前是本地文件打开，无法生成可点击链接——请复制下方回传码）';
       $('f_outCode').value = token;
       hide('formBox');
@@ -1660,17 +1592,12 @@ body { padding: var(--s-5) 0 var(--s-8); }
     return;
   }
 
-  function setupMobileRole(role) {
-    const modes = { request: 'create', fill: 'fill', view: 'view' };
-    const mode = modes[role] || 'create';
-    hide('tabs');
-    show('mobileNav');
-    show('toDesktop');
-    hide('toMobile');
-    setMode(mode);
-    const nav = $('nav-' + role);
-    if (nav) nav.setAttribute('aria-current', 'page');
-    if (role === 'fill' || role === 'view') routeFromHash();
+  let cfg = null;
+  try {
+    const raw = $('vial-config').textContent.trim();
+    if (raw && raw !== 'null') cfg = JSON.parse(raw);
+  } catch (e) {
+    cfg = null;
   }
 
   if (cfg && cfg.pub && cfg.rid && cfg.exp && cfg.fp) {
@@ -1678,7 +1605,6 @@ body { padding: var(--s-5) 0 var(--s-8); }
     state.cfg = cfg;
     state.v1 = true;
     hide('tabs');
-    hide('mobileNav');
     setMode('fill');
     hide('reqPasteBox');
     showRequestInfo({ requester: cfg.requester, label: cfg.label, note: cfg.note, exp: cfg.exp, fp: cfg.fp });
@@ -1688,13 +1614,8 @@ body { padding: var(--s-5) 0 var(--s-8); }
       return;
     }
     show('formBox');
-  } else if (cfg && cfg.role) {
-    // 独立移动版：一个页面只承担一个角色
-    setupMobileRole(cfg.role);
-  } else {
-    show('toMobile');
-    hide('toDesktop');
-    if (!routeFromHash()) setMode('create');
+  } else if (!routeFromHash()) {
+    setMode('create');
   }
 
   if (state.noCrypto) renderDiag();

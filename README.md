@@ -56,19 +56,6 @@ node skill/scripts/credlink.mjs exec "<令牌>" -- <命令>   # 明文只进子�
 CREDLINK_PASSPHRASE='...' node skill/scripts/credlink.mjs decrypt "<cl2 令牌>" --show
 ```
 
-## 站点与版本切换
-
-```bash
-npm run build   # 同时产出桌面页与独立移动页
-npm run serve   # http://127.0.0.1:8080
-```
-
-- 桌面版：`site/index.html`、`site/app.html`（三角色单页）、`site/mcp.html`
-- 独立移动版：`site/m/index.html`、`request.html`、`fill.html`、`view.html`
-- 进入时按 UA（或触摸设备且视口 ≤767px）自动选择版本，`#r=` / `#c=` 令牌片段保留；
-  `?v=d` / `?v=m` 可强制版本，页面内也有「移动版 / 桌面版」手动入口。
-- MCP 说明页没有独立移动稿，沿用响应式桌面页。
-
 > ⚠️ 浏览器只在安全上下文（`file://`、`https://`、`http://127.0.0.1`）提供 Web Crypto。
 > IDE / AI 客户端的内置预览面板通常不是安全上下文，页面会显示自诊断卡片并提示正确打开方式。
 

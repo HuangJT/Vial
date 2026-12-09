@@ -5,9 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'; connect-src 'none'">
 <meta name="color-scheme" content="light dark">
-<script>
-/*__VIAL_SWITCH__*/
-</script>
 <title>Vial 瓶中信 · 把密码装进瓶里，不留在聊天里</title>
 <style>
 /*__VIAL_TOKENS__*/
@@ -15,16 +12,11 @@ body { padding: var(--s-5) 0 var(--s-8); }
 .topbar { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); margin-bottom: var(--s-5); }
 .brand { display: inline-flex; align-items: center; gap: var(--s-2); font-weight: 600; color: var(--ink); text-decoration: none; }
 .brand svg { width: 28px; height: 28px; flex: none; }
-.switch-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--s-3); color: var(--amber); font-size: var(--t-sm); font-weight: 600; text-decoration: none; border: 1px solid var(--border); border-radius: var(--r-ctl); }
-.mobile-nav { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s-2); margin-bottom: var(--s-4); }
-.mobile-nav a { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 var(--s-2); text-align: center; font-size: var(--t-sm); color: var(--muted); text-decoration: none; border: 1px solid var(--border); border-radius: var(--r-ctl); }
-.mobile-nav a[aria-current="page"] { color: var(--ink); border-color: var(--amber); background: var(--amber-soft); font-weight: 600; }
 .plain { font-family: var(--font-mono); font-size: var(--t-sm); word-break: break-all; }
 .token { width: 100%; min-height: 92px; font-family: var(--font-mono); font-size: 16px; line-height: 1.5; }
 @media (max-width: 640px) {
   body { padding: var(--s-4) 0 var(--s-7); }
   .topbar { margin-bottom: var(--s-4); }
-  .mobile-nav { grid-template-columns: repeat(2, 1fr); }
 }
 </style>
 </head>
@@ -46,16 +38,7 @@ body { padding: var(--s-5) 0 var(--s-8); }
       <span>Vial 瓶中信</span>
     </div>
     <span class="chip">本地加密 · 不联网</span>
-    <a class="switch-link hide" id="toMobile" href="m/request.html?v=m">移动版</a>
-    <a class="switch-link hide" id="toDesktop" href="../app.html?v=d">桌面版</a>
   </div>
-
-  <nav class="mobile-nav hide" id="mobileNav" aria-label="移动版导航">
-    <a href="./index.html" id="nav-home">首页</a>
-    <a href="./request.html" id="nav-request">索取</a>
-    <a href="./fill.html" id="nav-fill">填写</a>
-    <a href="./view.html" id="nav-view">查看</a>
-  </nav>
 
   <div id="bootWarn" class="card banner banner--err">
     <strong>页面脚本没有运行。</strong>如果这条提示一直显示，说明当前预览环境禁用了页面脚本。
