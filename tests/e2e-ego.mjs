@@ -75,13 +75,14 @@ ok(/connect-src 'none'/.test(html), "CSP connect-src 'none'");
 ok(/default-src 'none'/.test(html), "CSP default-src 'none'");
 ok(!/\bfetch\(|XMLHttpRequest|sendBeacon|new Image\(|importScripts/.test(html), '无任何网络调用');
 ok(html.includes('VialCore'), '密码学核心已内联');
+ok(/至少 2 类/.test(html), '口令规则文案为「至少 2 类」');
 ok(!html.includes('/*__VIAL_'), '构建占位符已全部替换');
 ok(!/linear-gradient|radial-gradient/i.test(html), '无渐变');
 ok(!/box-shadow:\s*(?!none)/i.test(html), '无重阴影');
 
 /* 2. 口令规则 */
 console.log('\n■ 2. 口令规则与一致性校验');
-for (const weak of ['abc12345', 'Abcdefgh', 'Abcdef1', 'Abcdefg1']) {
+for (const weak of ['abcdefgh', 'ABCDEFGH', '12345678', 'Abcdef1']) {
   await page.goto(BASE);
   await installAlertHook(page);
   await page.fill('#c_pass', weak);
@@ -92,6 +93,19 @@ for (const weak of ['abc12345', 'Abcdefgh', 'Abcdef1', 'Abcdefg1']) {
   const r = await page.evaluate(() => ({ alert: (window.__alerts || [])[0] || null, out: document.getElementById('c_outCode').value || '' }));
   ok(!r.out && !!r.alert, `"${weak}" 被拒 → ${(r.alert || '').slice(0, 44)}`);
 }
+
+await page.goto(BASE);
+await installAlertHook(page);
+await page.fill('#c_pass', 'abcdefg1');
+await page.fill('#c_pass2', 'abcdefg1');
+await page.fill('#c_label', 'x');
+await page.click('#c_create');
+await page.waitForTimeout(500);
+const twoKind = await page.evaluate(() => ({
+  alert: (window.__alerts || [])[0] || null,
+  out: document.getElementById('c_outCode').value || ''
+}));
+ok(!!twoKind.out && !twoKind.alert, '两类字符口令 "abcdefg1" 被接受');
 
 await page.goto(BASE);
 await installAlertHook(page);

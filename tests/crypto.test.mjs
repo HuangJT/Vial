@@ -18,10 +18,16 @@ const ok = (c, m) => {
 
 console.log('■ 口令规则');
 for (const [p, expect] of [
-  ['abc123', false],
-  ['abcdefgh', false],
-  ['Abcdefgh', false],
-  ['Abcdefg1', false],
+  ['abc123', false], // 长度不足
+  ['Abcdef1', false], // 长度不足
+  ['abcdefgh', false], // 仅小写 1 类
+  ['ABCDEFGH', false], // 仅大写 1 类
+  ['12345678', false], // 仅数字 1 类
+  ['!!!!!!!!', false], // 仅特殊 1 类
+  ['abc12345', true], // 小写 + 数字 2 类
+  ['Abcdefgh', true], // 大写 + 小写 2 类
+  ['ABCDEFG!', true], // 大写 + 特殊 2 类
+  ['Abcdefg1', true], // 大写 + 小写 + 数字 3 类
   ['Abcdef1!', true],
   ['Tq7#vK2mXp4!', true]
 ]) {

@@ -304,7 +304,7 @@ body { padding: var(--s-5) 0 var(--s-8); }
       <h1>我要索取密码</h1>
       <p class="muted">设置一个只有你知道的口令，生成链接发给对方。对方填写时用不到口令。</p>
 
-      <label for="c_pass">口令 *（至少 8 位，含数字、大写、小写、特殊字符）</label>
+      <label for="c_pass">口令 *（至少 8 位，数字 / 大写 / 小写 / 特殊字符中至少含 2 类）</label>
       <div class="row">
         <input type="password" id="c_pass" autocomplete="off" spellcheck="false" placeholder="建议点「随机生成」，或用 12 位以上">
         <button type="button" id="c_gen">随机生成</button>
@@ -847,15 +847,18 @@ body { padding: var(--s-5) 0 var(--s-8); }
 
     /* ------------------------------------------------------------ 口令强度 */
 
-    /** 硬性规则：≥8 位，且同时含数字、大写、小写、特殊字符 */
+    /** 硬性规则：≥8 位，且数字 / 大写 / 小写 / 特殊字符中至少命中 2 类 */
     validatePassphrase(p) {
       const errors = [];
       const s = typeof p === 'string' ? p : '';
+      const kinds = [
+        /[0-9]/.test(s),
+        /[a-z]/.test(s),
+        /[A-Z]/.test(s),
+        /[^A-Za-z0-9\s]/.test(s)
+      ].filter(Boolean).length;
       if (s.length < 8) errors.push('至少 8 位');
-      if (!/[0-9]/.test(s)) errors.push('需包含数字');
-      if (!/[a-z]/.test(s)) errors.push('需包含小写字母');
-      if (!/[A-Z]/.test(s)) errors.push('需包含大写字母');
-      if (!/[^A-Za-z0-9\s]/.test(s)) errors.push('需包含特殊字符（如 !@#$%^&*）');
+      if (kinds < 2) errors.push('需包含数字、大写字母、小写字母、特殊字符中的至少 2 类');
       return { ok: errors.length === 0, errors };
     },
 
@@ -1124,12 +1127,21 @@ body { padding: var(--s-5) 0 var(--s-8); }
   /* -------------------------------------------------------- ① 索取密码 */
 
   function renderRules(p) {
+    const kinds = [];
+    if (/[0-9]/.test(p)) kinds.push('数字');
+    if (/[a-z]/.test(p)) kinds.push('小写');
+    if (/[A-Z]/.test(p)) kinds.push('大写');
+    if (/[^A-Za-z0-9\s]/.test(p)) kinds.push('特殊');
     const checks = [
       ['至少 8 位', p.length >= 8],
-      ['包含数字', /[0-9]/.test(p)],
-      ['包含小写字母', /[a-z]/.test(p)],
-      ['包含大写字母', /[A-Z]/.test(p)],
-      ['包含特殊字符（如 !@#$%^&*）', /[^A-Za-z0-9\s]/.test(p)]
+      [
+        '数字 / 大写 / 小写 / 特殊中至少 2 类（当前 ' +
+          kinds.length +
+          '/4，已命中：' +
+          (kinds.join('、') || '无') +
+          '）',
+        kinds.length >= 2
+      ]
     ];
     const box = $('c_rules');
     box.textContent = '';

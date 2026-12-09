@@ -170,12 +170,21 @@
   /* -------------------------------------------------------- ① 索取密码 */
 
   function renderRules(p) {
+    const kinds = [];
+    if (/[0-9]/.test(p)) kinds.push('数字');
+    if (/[a-z]/.test(p)) kinds.push('小写');
+    if (/[A-Z]/.test(p)) kinds.push('大写');
+    if (/[^A-Za-z0-9\s]/.test(p)) kinds.push('特殊');
     const checks = [
       ['至少 8 位', p.length >= 8],
-      ['包含数字', /[0-9]/.test(p)],
-      ['包含小写字母', /[a-z]/.test(p)],
-      ['包含大写字母', /[A-Z]/.test(p)],
-      ['包含特殊字符（如 !@#$%^&*）', /[^A-Za-z0-9\s]/.test(p)]
+      [
+        '数字 / 大写 / 小写 / 特殊中至少 2 类（当前 ' +
+          kinds.length +
+          '/4，已命中：' +
+          (kinds.join('、') || '无') +
+          '）',
+        kinds.length >= 2
+      ]
     ];
     const box = $('c_rules');
     box.textContent = '';

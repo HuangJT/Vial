@@ -385,15 +385,18 @@
 
     /* ------------------------------------------------------------ 口令强度 */
 
-    /** 硬性规则：≥8 位，且同时含数字、大写、小写、特殊字符 */
+    /** 硬性规则：≥8 位，且数字 / 大写 / 小写 / 特殊字符中至少命中 2 类 */
     validatePassphrase(p) {
       const errors = [];
       const s = typeof p === 'string' ? p : '';
+      const kinds = [
+        /[0-9]/.test(s),
+        /[a-z]/.test(s),
+        /[A-Z]/.test(s),
+        /[^A-Za-z0-9\s]/.test(s)
+      ].filter(Boolean).length;
       if (s.length < 8) errors.push('至少 8 位');
-      if (!/[0-9]/.test(s)) errors.push('需包含数字');
-      if (!/[a-z]/.test(s)) errors.push('需包含小写字母');
-      if (!/[A-Z]/.test(s)) errors.push('需包含大写字母');
-      if (!/[^A-Za-z0-9\s]/.test(s)) errors.push('需包含特殊字符（如 !@#$%^&*）');
+      if (kinds < 2) errors.push('需包含数字、大写字母、小写字母、特殊字符中的至少 2 类');
       return { ok: errors.length === 0, errors };
     },
 
