@@ -1,0 +1,116 @@
+/* Vial 官网与文档页专用样式（基于 tokens.css） */
+
+.site-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-4);
+  padding: var(--s-4) 0;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 44px;
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+}
+.brand svg { width: 28px; height: 28px; flex: none; }
+.nav-links { display: flex; align-items: center; gap: var(--s-5); }
+.nav-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--muted);
+  text-decoration: none;
+  font-size: var(--t-sm);
+}
+.nav-links a:hover, .nav-links a[aria-current="page"] { color: var(--ink); }
+.nav-links a[aria-current="page"] { box-shadow: inset 0 -2px 0 var(--amber); }
+
+.hero { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: var(--s-7); align-items: center; padding: var(--s-7) 0; }
+.hero h1 { font-size: 44px; line-height: 1.2; }
+.hero .lead { font-size: 18px; color: var(--muted); margin: var(--s-4) 0 var(--s-5); }
+.hero-cta { display: flex; gap: var(--s-3); flex-wrap: wrap; }
+.hero-cta .btn-primary { width: auto; margin-top: 0; padding: 12px 24px; }
+.hero-art { display: flex; justify-content: center; }
+.hero-art svg { width: 100%; max-width: 320px; height: auto; }
+
+.section { padding: var(--s-7) 0; }
+.section > h2 { text-align: center; margin-bottom: var(--s-2); }
+.section > .sub { text-align: center; color: var(--muted); margin: 0 auto var(--s-6); max-width: 620px; }
+
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s-4); }
+.grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--s-4); }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s-4); }
+
+.card--flat { margin-bottom: 0; padding: var(--s-5); }
+.card--flat h3 { margin-bottom: var(--s-2); }
+.card--flat p { margin: 0; color: var(--muted); font-size: var(--t-sm); }
+.card__icon { color: var(--ink); margin-bottom: var(--s-3); display: block; }
+.card__icon svg { width: 24px; height: 24px; }
+
+.step { display: flex; gap: var(--s-3); align-items: flex-start; }
+.step__num {
+  flex: none; width: 32px; height: 32px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--ink); color: var(--card); font-weight: 600; font-size: var(--t-sm);
+}
+.step--accent .step__num { background: var(--amber); color: var(--amber-ink); }
+
+.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--amber); margin-right: var(--s-2); }
+
+/* 对比表：桌面用表格，移动端改堆叠卡片 */
+.cmp-table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--border); border-radius: var(--r-card); overflow: hidden; }
+.cmp-table th, .cmp-table td { padding: var(--s-3) var(--s-4); text-align: left; font-size: var(--t-sm); border-bottom: 1px solid var(--border); }
+.cmp-table thead th { background: var(--canvas); font-weight: 600; }
+.cmp-table tbody tr:last-child td, .cmp-table tbody tr:last-child th { border-bottom: 0; }
+.cmp-table .is-vial { color: var(--ink); font-weight: 600; }
+.cmp-cards { display: none; }
+.cmp-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--r-card); padding: var(--s-4); margin-bottom: var(--s-3); }
+.cmp-card--vial { border-color: var(--amber); }
+.cmp-card h3 { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--s-2); }
+.cmp-card dl { grid-template-columns: 1fr auto; }
+.cmp-card dt, .cmp-card dd { padding: var(--s-2) 0; font-size: var(--t-xs); }
+
+.cta-band { text-align: center; padding: var(--s-7) var(--s-5); background: var(--card); border: 1px solid var(--border); border-radius: var(--r-card); }
+.cta-band .btns { justify-content: center; }
+.cta-band .btn-primary { width: auto; margin-top: 0; padding: 12px 24px; }
+
+.site-footer { text-align: center; color: var(--muted); font-size: var(--t-xs); padding: var(--s-6) 0 var(--s-5); }
+
+/* 文档页 */
+.doc-table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--border); border-radius: var(--r-card); overflow: hidden; }
+.doc-table th, .doc-table td { padding: var(--s-3) var(--s-4); text-align: left; font-size: var(--t-sm); border-bottom: 1px solid var(--border); vertical-align: top; }
+.doc-table thead th { background: var(--canvas); font-weight: 600; }
+.doc-table tbody tr:last-child td { border-bottom: 0; }
+.code {
+  font-family: var(--font-mono); font-size: var(--t-xs); line-height: 1.7;
+  background: var(--canvas); border: 1px solid var(--border); border-radius: var(--r-ctl);
+  padding: var(--s-4); overflow-x: auto; white-space: pre; margin: var(--s-3) 0;
+}
+.chat { display: flex; flex-direction: column; gap: var(--s-3); }
+.chat__turn { border: 1px solid var(--border); border-radius: var(--r-ctl); padding: var(--s-3) var(--s-4); background: var(--canvas); }
+.chat__who { font-size: var(--t-xs); color: var(--muted); margin-bottom: 4px; }
+.rule-num { font-family: var(--font-mono); color: var(--amber); font-weight: 600; }
+
+@media (max-width: 900px) {
+  .hero { grid-template-columns: 1fr; gap: var(--s-5); padding: var(--s-5) 0; }
+  .hero h1 { font-size: 32px; }
+  .hero .lead { font-size: var(--t-body); }
+  .grid-3, .grid-4 { grid-template-columns: 1fr; }
+  .grid-2 { grid-template-columns: 1fr; }
+  .nav-links { gap: var(--s-3); }
+  .nav-links a.hide-sm { display: none; }
+}
+@media (max-width: 640px) {
+  .hero h1 { font-size: 26px; }
+  .hero-cta { flex-direction: column; }
+  .hero-cta .btn-primary, .hero-cta button { width: 100%; }
+  .cta-band .btns { flex-direction: column; }
+  .cta-band .btn-primary, .cta-band button { width: 100%; }
+  .cmp-table { display: none; }
+  .cmp-cards { display: block; }
+  .section { padding: var(--s-5) 0; }
+}

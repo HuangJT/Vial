@@ -16,7 +16,7 @@
  *   vial_forget   销毁某个请求的私钥
  *
  * 环境变量：
- *   VIAL_CLI      credlink.mjs 的路径（默认相对本文件定位）
+ *   VIAL_CLI      bin/vial.mjs 的路径（默认相对本文件定位）
  *   VIAL_KEY_DIR  私钥目录（传给 CLI 的 --key-dir）
  *   VIAL_NODE     node 可执行文件（默认 process.execPath）
  */
@@ -26,7 +26,7 @@ import readline from 'node:readline';
 import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const CLI = process.env.VIAL_CLI || path.resolve(HERE, '..', 'skill', 'scripts', 'credlink.mjs');
+const CLI = process.env.VIAL_CLI || path.resolve(HERE, '..', 'bin', 'vial.mjs');
 const NODE = process.env.VIAL_NODE || process.execPath;
 const KEY_DIR = process.env.VIAL_KEY_DIR || '';
 

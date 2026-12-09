@@ -25,10 +25,11 @@ if (which === 'all' || which === 'crypto') {
   pass = run('密码学单元测试', process.execPath, [path.join(ROOT, 'tests/crypto.test.mjs')]) && pass;
 }
 
-if (which === 'all' || which === 'e2e') {
-  pass =
-    run('端到端测试（ego 驱动真实浏览器）', 'ego-browser', ['nodejs', '-e', `await import('${importUrl}')`]) && pass;
-}
+const ego = (title, file) => run(title, 'ego-browser', ['nodejs', '-e', `await import('file:///${path.join(ROOT, 'tests', file).replace(/\\/g, '/')}')`]);
+
+if (which === 'all' || which === 'e2e') pass = ego('功能页端到端（ego）', 'e2e-ego.mjs') && pass;
+if (which === 'all' || which === 'site') pass = ego('官网与 MCP 页（ego）', 'site-ego.mjs') && pass;
+if (which === 'all' || which === 'cli') pass = run('CLI 与 MCP', process.execPath, [path.join(ROOT, 'tests/cli.mjs')]) && pass;
 
 console.log(pass ? '\n✅ 全部测试通过' : '\n❌ 有测试未通过');
 process.exit(pass ? 0 : 1);

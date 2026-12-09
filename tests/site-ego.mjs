@@ -1,0 +1,174 @@
+/**
+ * Vial 官网页与 MCP 文档页验证（ego 驱动）
+ *
+ * 运行：ego-browser nodejs -e "await import('file:///C:/.../vial/tests/site-ego.mjs')"
+ */
+import http from 'node:http';
+import fs from 'node:fs/promises';
+
+const ROOT = require('node:path').resolve(require('node:path').dirname(require('node:url').fileURLToPath(require('node:url').pathToFileURL(__filename).href)), '..');
+const SITE = `${ROOT}/site`;
+const PORT = 8795;
+
+let fail = 0;
+const results = [];
+const ok = (c, m) => {
+  results.push((c ? '  ✅ ' : '  ❌ ') + m);
+  if (!c) fail++;
+  console.log((c ? '  OK   ' : '  FAIL ') + m);
+};
+
+const files = {
+  '/': 'index.html',
+  '/index.html': 'index.html',
+  '/mcp.html': 'mcp.html',
+  '/app.html': 'app.html',
+  '/assets/tokens.css': 'assets/tokens.css',
+  '/assets/site.css': 'assets/site.css',
+  '/assets/logo.svg': 'assets/logo.svg'
+};
+const server = http.createServer(async (req, res) => {
+  const p = req.url.split('?')[0];
+  const f = files[p];
+  if (!f) {
+    res.writeHead(404);
+    res.end('nf');
+    return;
+  }
+  try {
+    const buf = await fs.readFile(`${SITE}/${f}`);
+    const type = f.endsWith('.css') ? 'text/css' : f.endsWith('.svg') ? 'image/svg+xml' : 'text/html; charset=utf-8';
+    res.writeHead(200, { 'content-type': type });
+    res.end(buf);
+  } catch (e) {
+    res.writeHead(500);
+    res.end(String(e.message));
+  }
+});
+await new Promise((r) => server.listen(PORT, '127.0.0.1', r));
+const BASE = `http://127.0.0.1:${PORT}`;
+
+const task = await taskSpace('vial-site');
+const page = task.page('p1');
+
+/* ---------------------------------------------------------- 官网内容 */
+console.log('\n■ 官网首页内容');
+await page.goto(`${BASE}/`);
+const home = await page.evaluate(() => document.body.innerText.replace(/\s+/g, ' '));
+const need = [
+  ['主标题', '把密码装进瓶里，不留在聊天里。'],
+  ['徽章', '无服务端'],
+  ['主按钮', '我要索取密码'],
+  ['次按钮', 'AI 客户端接入'],
+  ['痛点 1', '群聊会记住一切'],
+  ['痛点 2', '邮件会留存多年'],
+  ['痛点 3', 'AI 会把它写进上下文'],
+  ['步骤 1', '设置口令，复制链接发给对方'],
+  ['步骤 2', '对方在浏览器里填写'],
+  ['步骤 3', '你打开链接，输入口令查看'],
+  ['安全 1', '链接可以公开'],
+  ['安全 2', '对方不需要知道口令'],
+  ['安全 3', '没有服务器'],
+  ['对比', '方案对比'],
+  ['限制 1', '没有阅后即焚'],
+  ['限制 2', '口令可被离线爆破'],
+  ['页脚', '© 2026 Vial 瓶中信']
+];
+for (const [label, text] of need) ok(home.includes(text), `${label}：${text}`);
+ok(!home.includes('创建密信'), '无「创建密信」残留');
+ok(!home.includes('2025'), '无 2025 残留');
+
+/* ---------------------------------------------------------- MCP 内容 */
+console.log('\n■ MCP 文档页内容');
+await page.goto(`${BASE}/mcp.html`);
+const mcp = await page.evaluate(() => document.body.innerText.replace(/\s+/g, ' '));
+for (const [label, text] of [
+  ['Hero 标题', '让 AI 索要密码，但密码不进对话'],
+  ['工具 vial_request', 'vial_request'],
+  ['工具 vial_status', 'vial_status'],
+  ['工具 vial_use', 'vial_use'],
+  ['工具 vial_reveal', 'vial_reveal'],
+  ['工具 vial_forget', 'vial_forget'],
+  ['客户端 WorkBuddy', 'WorkBuddy'],
+  ['客户端 Claude Code', 'Claude Code'],
+  ['客户端 Codex', 'Codex'],
+  ['客户端 Cursor', 'Cursor'],
+  ['用法示例', '用法示例'],
+  ['示例令牌', 'cl1.'],
+  ['安全约定', '安全约定'],
+  ['规则 01', '口令与私钥永不进入聊天'],
+  ['规则 02', '优先用 vial_use'],
+  ['规则 03', '用完调用 vial_forget'],
+  ['规则 04', '提醒对方改密码'],
+  ['排错', '排错'],
+  ['页脚', '© 2026 Vial 瓶中信']
+]) {
+  ok(mcp.includes(text), `${label}：${text}`);
+}
+
+/* 复制按钮 */
+console.log('\n■ 复制按钮');
+await page.goto(`${BASE}/mcp.html`);
+const copyOk = await page.evaluate(() => {
+  const btn = document.querySelector('[data-copy-target="cfg-workbuddy"]');
+  if (!btn) return { found: false };
+  btn.click();
+  return { found: true, text: btn.textContent };
+});
+ok(copyOk.found, '复制按钮存在');
+await page.waitForTimeout(300);
+const after = await page.evaluate(() => document.querySelector('[data-copy-target="cfg-workbuddy"]').textContent);
+ok(/已复制|已选中/.test(after), '点击后有反馈 → ' + after);
+
+/* 链接可达 */
+console.log('\n■ 链接可达');
+const links = await page.evaluate(() => [...document.querySelectorAll('a[href]')].map((a) => a.getAttribute('href')));
+const internal = [...new Set(links.filter((h) => h && !h.startsWith('#') && !h.startsWith('http')))];
+for (const href of internal) {
+  const target = href.split('#')[0] || 'index.html';
+  const r = await page.fetch(`${BASE}/${target}`);
+  ok(r.status === 200, `${href} → HTTP ${r.status}`);
+}
+
+/* 移动端审计 */
+console.log('\n■ 移动端 375px 审计');
+await page.cdp('Emulation.setDeviceMetricsOverride', { width: 375, height: 812, deviceScaleFactor: 2, mobile: true });
+const AUDIT = `(() => {
+  const res = { innerW: window.innerWidth, scrollW: document.documentElement.scrollWidth, overflow: false, smallTargets: [], wide: [] };
+  res.overflow = res.scrollW > res.innerW + 1;
+  document.querySelectorAll('button, a[href], [role="button"]').forEach((el) => {
+    const r = el.getBoundingClientRect();
+    if (r.width === 0 && r.height === 0) return;
+    if (r.height < 43 || r.width < 43) res.smallTargets.push((el.textContent || el.tagName).trim().slice(0, 16) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height));
+  });
+  document.querySelectorAll('*').forEach((el) => {
+    const r = el.getBoundingClientRect();
+    if (r.width > res.innerW + 2 && r.height > 0) res.wide.push(el.tagName + '.' + String(el.className || '').slice(0, 24) + ' ' + Math.round(r.width));
+  });
+  return res;
+})()`;
+for (const [name, url] of [['官网', '/'], ['MCP 文档', '/mcp.html']]) {
+  await page.goto(`${BASE}${url}`);
+  await page.waitForTimeout(300);
+  const a = await page.evaluate(AUDIT);
+  ok(!a.overflow, `${name} 无横向溢出（${a.scrollW}px）`);
+  ok(a.smallTargets.length === 0, `${name} 触控区 ≥44px` + (a.smallTargets.length ? ' → ' + a.smallTargets.slice(0, 3).join('; ') : ''));
+  ok(a.wide.length === 0, `${name} 无超宽元素` + (a.wide.length ? ' → ' + a.wide.slice(0, 3).join('; ') : ''));
+}
+// 移动端对比表应切换为堆叠卡片
+await page.goto(`${BASE}/`);
+await page.waitForTimeout(300);
+const cmp = await page.evaluate(() => ({
+  table: getComputedStyle(document.querySelector('.cmp-table')).display,
+  cards: getComputedStyle(document.querySelector('.cmp-cards')).display
+}));
+ok(cmp.table === 'none' && cmp.cards === 'block', `移动端对比区切换为堆叠卡片（表格 ${cmp.table} / 卡片 ${cmp.cards}）`);
+await page.cdp('Emulation.clearDeviceMetricsOverride');
+
+server.close();
+await task.finish({ keep: false }).catch(() => {});
+
+console.log('\n================ 汇总 ================');
+console.log(results.join('\n'));
+console.log(fail ? `\n❌ 共 ${fail} 项未通过` : '\n✅ 全部通过');
+if (fail) throw new Error(`${fail} 项未通过`);

@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Vial 瓶中信 · 把密码装进瓶里，不留在聊天里</title>
+<meta name="description" content="技术支持在群里向客户要账号密码、AI 客户端需要用户密码时，明文永不进入聊天记录。无服务端，无账号，无网络请求。">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<div class="wrap wrap--wide">
+
+  <nav class="site-nav">
+    <a class="brand" href="./">
+      <svg viewBox="0 0 64 64" role="img" aria-hidden="true">
+        <g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M26 15 V21 Q26 26 21 28 Q14 31 14 38 V52 Q14 58 20 58 H44 Q50 58 50 52 V38 Q50 31 43 28 Q38 26 38 21 V15"/>
+          <path d="M22 15 H42"/><circle cx="32" cy="38" r="5.5"/><path d="M29.5 42.5 H34.5 L36 52 H28 Z"/>
+        </g>
+        <rect x="25" y="6" width="14" height="9" rx="2.5" fill="#F5A524"/>
+        <circle cx="43" cy="32" r="2.6" fill="#F5A524"/>
+      </svg>
+      <span>Vial 瓶中信</span>
+    </a>
+    <div class="nav-links">
+      <a href="#how" class="hide-sm">怎么用</a>
+      <a href="#safe" class="hide-sm">安全</a>
+      <a href="mcp.html">AI 接入</a>
+      <a href="app.html"><button type="button" style="background:var(--amber);border-color:var(--amber);color:var(--amber-ink);font-weight:600">我要索取密码</button></a>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div>
+      <span class="chip">无服务端 · 零账号 · 纯浏览器端加密</span>
+      <h1>把密码装进瓶里，不留在聊天里。</h1>
+      <p class="lead">技术支持在群里向客户要账号密码、AI 客户端需要用户密码时，明文永不进入聊天记录。无服务端，无账号，无网络请求。</p>
+      <div class="hero-cta">
+        <a href="app.html"><button type="button" class="btn-primary">我要索取密码</button></a>
+        <a href="mcp.html"><button type="button">AI 客户端接入</button></a>
+      </div>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <svg viewBox="0 0 320 260" fill="none">
+        <path d="M40 40h240a20 20 0 0 1 20 20v110a20 20 0 0 1-20 20H120l-44 34v-34H40a20 20 0 0 1-20-20V60a20 20 0 0 1 20-20z" stroke="#1B1F3B" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M66 88h88M66 112h56" stroke="#C7C9D1" stroke-width="6" stroke-linecap="round"/>
+        <g stroke="#1B1F3B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M196 86v10q0 9-9 13-14 6-14 18v26q0 10 10 10h36q10 0 10-10v-26q0-12-14-18-9-4-9-13V86"/>
+          <path d="M188 86h32"/>
+          <circle cx="210" cy="138" r="10"/>
+          <path d="M205 146h10l3 17h-16z"/>
+        </g>
+        <rect x="194" y="70" width="32" height="16" rx="5" fill="#F5A524"/>
+        <circle cx="232" cy="122" r="5" fill="#F5A524"/>
+      </svg>
+    </div>
+  </header>
+
+  <section class="section" id="problem">
+    <h2>为什么不能直接发在聊天里</h2>
+    <p class="sub">每一次随手粘贴，都会在不受控的地方留下永久副本。</p>
+    <div class="grid-3">
+      <div class="card card--flat">
+        <span class="card__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
+        <h3>群聊会记住一切</h3>
+        <p>明文永久留在聊天记录、搜索与备份里，任何人随时可以回溯检索。</p>
+      </div>
+      <div class="card card--flat">
+        <span class="card__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></span>
+        <h3>邮件会留存多年</h3>
+        <p>双方收件箱、邮件服务器、归档备份各留一份，生命周期完全失控。</p>
+      </div>
+      <div class="card card--flat">
+        <span class="card__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><polyline points="7 10 10 13 7 16"/><line x1="12" y1="16" x2="17" y2="16"/></svg></span>
+        <h3>AI 会把它写进上下文</h3>
+        <p>贴进对话就进入模型上下文与会话历史，难以从日志中彻底抹除。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="how">
+    <h2>怎么用</h2>
+    <p class="sub">三步完成一次无服务端加密交接，全程不经过任何第三方服务器。</p>
+    <div class="grid-3">
+      <div class="card card--flat"><div class="step"><span class="step__num">1</span><div><h3>设置口令，复制链接发给对方</h3><p>在本地浏览器输入只有你知道的口令，生成包含公钥的请求链接并发送。</p></div></div></div>
+      <div class="card card--flat"><div class="step step--accent"><span class="step__num">2</span><div><h3>对方在浏览器里填写，复制回传链接</h3><p>对方无需知道口令，填写密码后浏览器自动用公钥加密生成回传链接。</p></div></div></div>
+      <div class="card card--flat"><div class="step"><span class="step__num">3</span><div><h3>你打开链接，输入口令查看</h3><p>在本地输入第一步设置的口令，即时解密查看明文凭证。</p></div></div></div>
+    </div>
+  </section>
+
+  <section class="section" id="safe">
+    <h2>为什么安全</h2>
+    <p class="sub">用密码学与零服务端架构替代口头承诺。</p>
+    <div class="grid-2">
+      <div class="card card--flat"><h3><span class="dot"></span>链接可以公开</h3><p>请求链接与回传链接都只是密文，即使发在公开群聊中也不会泄露明文。</p></div>
+      <div class="card card--flat"><h3><span class="dot"></span>对方不需要知道口令</h3><p>只用公钥加密。填写方只需粘贴密码并回传，无需额外沟通解密口令。</p></div>
+      <div class="card card--flat"><h3><span class="dot"></span>没有服务器</h3><p>无账号、无存储、无网络请求。所有加解密运算均在本地浏览器内存中完成。</p></div>
+      <div class="card card--flat"><h3><span class="dot"></span>做不到的事我们也写出来</h3><p>不夸大安全边界，明确列出无状态架构下的使用限制与风险提示。</p></div>
+    </div>
+  </section>
+
+  <section class="section" id="compare">
+    <h2>方案对比</h2>
+    <p class="sub">不同凭证交接方式的核心差异。</p>
+    <table class="cmp-table">
+      <thead><tr><th>对比维度</th><th>直接在群里发</th><th>一次性链接工具</th><th>密码管理器</th><th class="is-vial">Vial</th></tr></thead>
+      <tbody>
+        <tr><th>明文是否留在聊天</th><td>是</td><td>否</td><td>否</td><td class="is-vial">否</td></tr>
+        <tr><th>链接能否公开</th><td>不适用</td><td>不能（谁点谁看）</td><td>需登录权限</td><td class="is-vial">可以（纯密文）</td></tr>
+        <tr><th>对方是否需要知道秘密</th><td>否</td><td>否</td><td>需双方同平台账号</td><td class="is-vial">否（仅用公钥）</td></tr>
+        <tr><th>是否需要服务端</th><td>是（聊天平台）</td><td>是</td><td>是</td><td class="is-vial">否（零服务端）</td></tr>
+      </tbody>
+    </table>
+    <div class="cmp-cards">
+      <div class="cmp-card"><h3>直接在群里发</h3><dl><dt>明文是否留在聊天</dt><dd>是</dd><dt>链接能否公开</dt><dd>不适用</dd><dt>对方是否需要知道秘密</dt><dd>否</dd><dt>是否需要服务端</dt><dd>是（聊天平台）</dd></dl></div>
+      <div class="cmp-card"><h3>一次性链接工具</h3><dl><dt>明文是否留在聊天</dt><dd>否</dd><dt>链接能否公开</dt><dd>不能</dd><dt>对方是否需要知道秘密</dt><dd>否</dd><dt>是否需要服务端</dt><dd>是</dd></dl></div>
+      <div class="cmp-card"><h3>密码管理器</h3><dl><dt>明文是否留在聊天</dt><dd>否</dd><dt>链接能否公开</dt><dd>需登录权限</dd><dt>对方是否需要知道秘密</dt><dd>需双方账号</dd><dt>是否需要服务端</dt><dd>是</dd></dl></div>
+      <div class="cmp-card cmp-card--vial"><h3>Vial 瓶中信 <span class="chip">推荐</span></h3><dl><dt>明文是否留在聊天</dt><dd>否</dd><dt>链接能否公开</dt><dd>可以（纯密文）</dd><dt>对方是否需要知道秘密</dt><dd>否（仅用公钥）</dd><dt>是否需要服务端</dt><dd>否（零服务端）</dd></dl></div>
+    </div>
+  </section>
+
+  <section class="section" id="limits">
+    <h2>诚实边界</h2>
+    <p class="sub">使用前请了解的限制。</p>
+    <div class="card banner banner--amber">
+      <ul style="margin:0;padding-left:20px">
+        <li><strong>没有阅后即焚</strong> —— 无服务端即无状态，链接可被反复打开。</li>
+        <li><strong>口令可被离线爆破</strong> —— 8 位是下限，建议点「随机生成」用 16 位。</li>
+        <li><strong>口令丢了找不回来</strong> —— 只能重新生成一次请求。</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="cta-band">
+      <h2>把密码装进瓶里，不留在聊天里。</h2>
+      <div class="btns">
+        <a href="app.html"><button type="button" class="btn-primary">我要索取密码</button></a>
+        <a href="mcp.html"><button type="button">AI 客户端接入</button></a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">© 2026 Vial 瓶中信</footer>
+</div>
+</body>
+</html>
