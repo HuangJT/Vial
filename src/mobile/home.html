@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'; connect-src 'none'">
+<meta name="color-scheme" content="light dark">
+<title>Vial 瓶中信 · 移动版</title>
+<script>
+/*__VIAL_SWITCH__*/
+</script>
+<style>
+/*__VIAL_TOKENS__*/
+/*__VIAL_SITE_CSS__*/
+body { padding-bottom: var(--s-8); }
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); padding: var(--s-4) 0; }
+.brand { display: inline-flex; align-items: center; gap: var(--s-2); font-weight: 600; color: var(--ink); text-decoration: none; min-height: 44px; }
+.brand svg { width: 28px; height: 28px; flex: none; }
+.switch-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--s-3); color: var(--amber); font-size: var(--t-sm); font-weight: 600; text-decoration: none; border: 1px solid var(--border); border-radius: var(--r-ctl); }
+.mobile-nav { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--s-2); margin-bottom: var(--s-5); }
+.mobile-nav a { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 var(--s-2); text-align: center; font-size: var(--t-sm); color: var(--muted); text-decoration: none; border: 1px solid var(--border); border-radius: var(--r-ctl); }
+.mobile-nav a[aria-current="page"] { color: var(--ink); border-color: var(--amber); background: var(--amber-soft); font-weight: 600; }
+.hero { grid-template-columns: 1fr; padding: var(--s-5) 0; }
+.hero h1 { font-size: 30px; }
+.hero .lead { font-size: var(--t-body); margin: var(--s-4) 0 var(--s-5); }
+.hero-cta { flex-direction: column; }
+.hero-cta .btn-primary, .hero-cta a { width: 100%; text-align: center; }
+.hero-cta a { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 var(--s-4); color: var(--ink); text-decoration: none; border: 1px solid var(--border); border-radius: var(--r-ctl); }
+.hero-art { display: none; }
+.grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="brand">
+      <svg viewBox="0 0 64 64" role="img" aria-hidden="true">
+        <g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M26 15 V21 Q26 26 21 28 Q14 31 14 38 V52 Q14 58 20 58 H44 Q50 58 50 52 V38 Q50 31 43 28 Q38 26 38 21 V15"/>
+          <path d="M22 15 H42"/>
+          <circle cx="32" cy="38" r="5.5"/>
+          <path d="M29.5 42.5 H34.5 L36 52 H28 Z"/>
+        </g>
+        <rect x="25" y="6" width="14" height="9" rx="2.5" fill="#F5A524"/>
+        <circle cx="43" cy="32" r="2.6" fill="#F5A524"/>
+      </svg>
+      <span>Vial 瓶中信 · 移动版</span>
+    </div>
+    <a class="switch-link" href="../app.html?v=d">桌面版</a>
+  </div>
+
+  <nav class="mobile-nav" aria-label="移动版导航">
+    <a href="./index.html" aria-current="page">首页</a>
+    <a href="./request.html">索取</a>
+    <a href="./fill.html">填写</a>
+    <a href="./view.html">查看</a>
+  </nav>
+
+  <section class="hero">
+    <h1>把密码装进瓶里，<br>不留在聊天里。</h1>
+    <p class="lead">无服务端、零外链。请求链接和回传链接都可以公开留在聊天里，明文只在你和对方本机出现。</p>
+    <div class="hero-cta">
+      <a class="btn-primary" href="./request.html">我要索取密码</a>
+      <a href="../mcp.html">AI 客户端接入</a>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>三个角色，三步完成</h2>
+    <p class="sub">同一件事拆成三个独立页面，手机上一次只做一件事。</p>
+    <div class="grid-3">
+      <div class="card card--flat">
+        <h3>① 索取</h3>
+        <p>设置口令，生成链接发给对方。口令只有你知道。</p>
+      </div>
+      <div class="card card--flat">
+        <h3>② 填写</h3>
+        <p>对方点开链接填账号密码，本机加密后发回回传码。</p>
+      </div>
+      <div class="card card--flat">
+        <h3>③ 查看</h3>
+        <p>你输入口令解开私钥，看到明文。用完请对方改密。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>安全边界</h2>
+    <div class="banner banner--amber">口令是唯一防线，且可被离线爆破。规则为 ≥8 位且至少命中数字 / 大写 / 小写 / 特殊中的 2 类；建议点「随机生成」用 16 位。</div>
+    <div class="grid-2" style="margin-top:var(--s-4)">
+      <div class="card card--flat"><h3>没有阅后即焚</h3><p>链接 + 口令可被反复查看，作废只能让对方改密码。</p></div>
+      <div class="card card--flat"><h3>口令丢了找不回</h3><p>只能重新生成一次请求，旧链接随之作废。</p></div>
+    </div>
+  </section>
+
+  <p class="muted" style="text-align:center">© 2026 Vial 瓶中信</p>
+</div>
+</body>
+</html>

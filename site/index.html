@@ -4,6 +4,40 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
+<script>
+(function () {
+  try {
+    if (location.protocol !== 'http:' && location.protocol !== 'https:') return;
+    var path = location.pathname.replace(/\\/g, '/');
+    var isMobilePath = /\/m\/[^/]*$/.test(path);
+    var q = new URLSearchParams(location.search);
+    var forced = q.get('v');
+    if (forced === 'd' || forced === 'm') return;
+    var ua = navigator.userAgent || '';
+    var uaMobile = /Android|iPhone|iPad|iPod|Mobile|Windows Phone|BlackBerry|Opera Mini/i.test(ua);
+    var coarse = (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || navigator.maxTouchPoints > 0;
+    var mobile = uaMobile || (coarse && window.innerWidth <= 767);
+    var target = null;
+    if (mobile && !isMobilePath) {
+      if (/(^|\/)index\.html$|\/$/.test(path) || !/\.html$/.test(path)) target = 'm/index.html';
+      else if (/\/app\.html$/.test(path)) {
+        var h = location.hash || '';
+        target = /[#&]r=/.test(h) ? 'm/fill.html' : /[#&]c=/.test(h) ? 'm/view.html' : 'm/request.html';
+      }
+    } else if (!mobile && isMobilePath) {
+      target = '../app.html';
+    }
+    if (!target) return;
+    var base = path.replace(/[^/]*$/, '');
+    var url = new URL(target, location.origin + base);
+    var nq = new URLSearchParams(location.search);
+    nq.set('v', mobile ? 'm' : 'd');
+    url.search = nq.toString();
+    url.hash = location.hash;
+    location.replace(url.toString());
+  } catch (e) {}
+})();
+</script>
 <title>Vial 瓶中信 · 把密码装进瓶里，不留在聊天里</title>
 <meta name="description" content="技术支持在群里向客户要账号密码、AI 客户端需要用户密码时，明文永不进入聊天记录。无服务端，无账号，无网络请求。">
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml">

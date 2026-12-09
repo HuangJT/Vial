@@ -23,6 +23,10 @@ const files = {
   '/index.html': 'index.html',
   '/mcp.html': 'mcp.html',
   '/app.html': 'app.html',
+  '/m/index.html': 'm/index.html',
+  '/m/request.html': 'm/request.html',
+  '/m/fill.html': 'm/fill.html',
+  '/m/view.html': 'm/view.html',
   '/assets/tokens.css': 'assets/tokens.css',
   '/assets/site.css': 'assets/site.css',
   '/assets/logo.svg': 'assets/logo.svg'
@@ -148,7 +152,7 @@ const AUDIT = `(() => {
   return res;
 })()`;
 for (const [name, url] of [['官网', '/'], ['MCP 文档', '/mcp.html']]) {
-  await page.goto(`${BASE}${url}`);
+  await page.goto(`${BASE}${url}${url.includes('?') ? '&' : '?'}v=d`);
   await page.waitForTimeout(300);
   const a = await page.evaluate(AUDIT);
   ok(!a.overflow, `${name} 无横向溢出（${a.scrollW}px）`);
@@ -156,7 +160,7 @@ for (const [name, url] of [['官网', '/'], ['MCP 文档', '/mcp.html']]) {
   ok(a.wide.length === 0, `${name} 无超宽元素` + (a.wide.length ? ' → ' + a.wide.slice(0, 3).join('; ') : ''));
 }
 // 移动端对比表应切换为堆叠卡片
-await page.goto(`${BASE}/`);
+await page.goto(`${BASE}/?v=d`);
 await page.waitForTimeout(300);
 const cmp = await page.evaluate(() => ({
   table: getComputedStyle(document.querySelector('.cmp-table')).display,

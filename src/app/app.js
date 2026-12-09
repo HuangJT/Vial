@@ -17,6 +17,13 @@
   const DEFAULT_FIELDS = ['system', 'account', 'password', 'note'];
   const state = { mode: 'create', cfg: null, req: null, token: null, v1: false, lastPayload: null };
   let inputs = {};
+  let cfg = null; // 页面配置：v1 内嵌配置，或独立移动版的 { role }
+  try {
+    const raw = $('vial-config').textContent.trim();
+    if (raw && raw !== 'null') cfg = JSON.parse(raw);
+  } catch (e) {
+    cfg = null;
+  }
 
   /* ------------------------------------------------------------ 环境诊断 */
 
@@ -103,6 +110,18 @@
       return location.origin + location.pathname;
     }
     return '';
+  }
+
+  // 独立移动版里，索取页产出的链接要指向 fill.html，填写页产出的链接要指向 view.html。
+  // 桌面单页版保持指向 app.html 自身（由 #r= / #c= 路由）。
+  function linkBase(target) {
+    if (!target) return currentBase();
+    if (location.protocol !== 'http:' && location.protocol !== 'https:') return '';
+    const u = new URL(location.href);
+    u.search = '';
+    u.hash = '';
+    u.pathname = u.pathname.replace(/[^/]*$/, target);
+    return u.toString();
   }
 
   /**
@@ -233,7 +252,7 @@
     $('c_show').textContent = isPwd ? '隐藏' : '显示';
   };
 
-  $('c_base').value = currentBase();
+  $('c_base').value = linkBase(cfg && cfg.role === 'request' ? 'fill.html' : null);
 
   $('c_create').onclick = async () => {
     if (cryptoGuard()) return;
@@ -275,7 +294,7 @@
         fields: DEFAULT_FIELDS
       });
       const code = Core.encodeRequest(req);
-      const base = ($('c_base').value.trim() || '').replace(/#.*$/, '');
+      const base = ($('c_base').value.trim() || '').replace(/[?#].*$/, '');
       const link = base ? base + '#r=' + code : '';
       $('c_outLink').value = link || '（未填写页面地址，无法生成可点击链接——请把本页面文件连同下方请求码一起发给对方）';
       $('c_outCode').value = code;
@@ -458,7 +477,7 @@
             payload
           })
         : await Core.sealForRequest({ request: state.req, payload });
-      const base = currentBase();
+      const base = linkBase(cfg && cfg.role === 'fill' ? 'view.html' : null);
       $('f_outLink').value = base ? base + '#c=' + token : '（当前是本地文件打开，无法生成可点击链接——请复制下方回传码）';
       $('f_outCode').value = token;
       hide('formBox');
@@ -635,12 +654,17 @@
     return;
   }
 
-  let cfg = null;
-  try {
-    const raw = $('vial-config').textContent.trim();
-    if (raw && raw !== 'null') cfg = JSON.parse(raw);
-  } catch (e) {
-    cfg = null;
+  function setupMobileRole(role) {
+    const modes = { request: 'create', fill: 'fill', view: 'view' };
+    const mode = modes[role] || 'create';
+    hide('tabs');
+    show('mobileNav');
+    show('toDesktop');
+    hide('toMobile');
+    setMode(mode);
+    const nav = $('nav-' + role);
+    if (nav) nav.setAttribute('aria-current', 'page');
+    if (role === 'fill' || role === 'view') routeFromHash();
   }
 
   if (cfg && cfg.pub && cfg.rid && cfg.exp && cfg.fp) {
@@ -648,6 +672,7 @@
     state.cfg = cfg;
     state.v1 = true;
     hide('tabs');
+    hide('mobileNav');
     setMode('fill');
     hide('reqPasteBox');
     showRequestInfo({ requester: cfg.requester, label: cfg.label, note: cfg.note, exp: cfg.exp, fp: cfg.fp });
@@ -657,8 +682,13 @@
       return;
     }
     show('formBox');
-  } else if (!routeFromHash()) {
-    setMode('create');
+  } else if (cfg && cfg.role) {
+    // 独立移动版：一个页面只承担一个角色
+    setupMobileRole(cfg.role);
+  } else {
+    show('toMobile');
+    hide('toDesktop');
+    if (!routeFromHash()) setMode('create');
   }
 
   if (state.noCrypto) renderDiag();

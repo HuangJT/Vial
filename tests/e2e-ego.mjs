@@ -10,10 +10,13 @@
  */
 import http from 'node:http';
 import os from 'node:os';
+import path from 'node:path';
 import fs from 'node:fs/promises';
+import fsSync from 'node:fs';
 
 const ROOT = require('node:path').resolve(require('node:path').dirname(require('node:url').fileURLToPath(require('node:url').pathToFileURL(__filename).href)), '..');
-const PAGE_FILE = `${ROOT}/site/app.html`;
+const SITE = `${ROOT}/site`;
+const PAGE_FILE = `${SITE}/app.html`;
 const PASS = 'Tq7#vK2mXp4!';
 const PORT = 8793;
 
@@ -28,9 +31,20 @@ const ok = (c, m) => {
 /* ---------------------------------------------------------- 本地服务 */
 
 const html = await fs.readFile(PAGE_FILE, 'utf8');
-const server = http.createServer((req, res) => {
-  res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
-  res.end(html);
+const server = http.createServer(async (req, res) => {
+  let rel = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+  if (rel === '/' || rel === '') rel = '/index.html';
+  const siteRoot = path.resolve(SITE);
+  const file = path.resolve(siteRoot, '.' + rel);
+  if (!file.startsWith(siteRoot + path.sep) || !fsSync.existsSync(file) || !fsSync.statSync(file).isFile()) {
+    res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });
+    res.end('not found');
+    return;
+  }
+  const ext = path.extname(file);
+  const type = ext === '.html' ? 'text/html; charset=utf-8' : ext === '.css' ? 'text/css; charset=utf-8' : 'application/octet-stream';
+  res.writeHead(200, { 'content-type': type });
+  res.end(await fs.readFile(file));
 });
 await new Promise((r) => server.listen(PORT, '0.0.0.0', r));
 const lanIp = Object.values(os.networkInterfaces())
@@ -70,7 +84,9 @@ console.log('task space:', task.spaceId, 'page:', page.label);
 /* 1. 安全断言（静态） */
 console.log('\n■ 1. 构建产物安全断言');
 const refs = [...html.matchAll(/(?:src|href)\s*=\s*["']([^"']+)["']/g)].map((m) => m[1]);
-ok(refs.length === 0, '零外链资源（src/href 为 0）' + (refs.length ? ' → ' + refs.join(', ') : ''));
+const externalRefs = refs.filter((r) => /^(?:https?:)?\/\//i.test(r) || r.startsWith('/'));
+ok(externalRefs.length === 0, '零外链资源（无 http/https/协议相对引用）' + (externalRefs.length ? ' → ' + externalRefs.join(', ') : ''));
+ok(refs.every((r) => !/^(?:[a-z]+:)?\/\//i.test(r) && !r.startsWith('/')), '站内引用均为相对链接');
 ok(/connect-src 'none'/.test(html), "CSP connect-src 'none'");
 ok(/default-src 'none'/.test(html), "CSP default-src 'none'");
 ok(!/\bfetch\(|XMLHttpRequest|sendBeacon|new Image\(|importScripts/.test(html), '无任何网络调用');
@@ -301,7 +317,7 @@ const AUDIT = `(() => {
   return res;
 })()`;
 for (const tab of ['create', 'fill', 'view']) {
-  await page.goto(BASE);
+  await page.goto(BASE + '?v=d'); // 强制桌面版，避免设备仿真触发自动切换
   await installAlertHook(page);
   await page.click('#tab-' + tab);
   await page.waitForTimeout(300);
@@ -318,6 +334,83 @@ console.log('\n■ 8. 运行时健康');
 const errs = await page.events().catch(() => []);
 const exceptions = (errs || []).filter((e) => e.type === 'exception' || e.method === 'Runtime.exceptionThrown');
 ok(exceptions.length === 0, '无未捕获异常' + (exceptions.length ? ' → ' + JSON.stringify(exceptions[0]).slice(0, 120) : ''));
+
+/* 9. 独立移动版（4 页）与版本切换 */
+console.log('\n■ 9. 独立移动版与自动切换');
+const M = BASE.replace(/\/app\.html$/, '') + '/m';
+const mobileHtml = await fs.readFile(`${SITE}/m/request.html`, 'utf8');
+const homeHtml = await fs.readFile(`${SITE}/m/index.html`, 'utf8');
+ok(/navigator\.userAgent/.test(html) && /navigator\.userAgent/.test(mobileHtml) && /navigator\.userAgent/.test(homeHtml), '桌面页与移动页都含自动切换脚本');
+ok(/\{"role":"request"\}/.test(mobileHtml), '移动索取页注入 role=request');
+ok(/\{\s*"role":"fill"\s*\}/.test(await fs.readFile(`${SITE}/m/fill.html`, 'utf8')), '移动填写页注入 role=fill');
+ok(/\{\s*"role":"view"\s*\}/.test(await fs.readFile(`${SITE}/m/view.html`, 'utf8')), '移动查看页注入 role=view');
+
+await page.goto(`${M}/request.html?v=m`);
+await installAlertHook(page);
+const m0 = await page.evaluate(() => ({
+  path: location.pathname,
+  navShown: !document.getElementById('mobileNav').classList.contains('hide'),
+  tabsHidden: document.getElementById('tabs').classList.contains('hide'),
+  toDesktop: !document.getElementById('toDesktop').classList.contains('hide'),
+  base: document.getElementById('c_base').value
+}));
+ok(/\/m\/request\.html$/.test(m0.path), '移动索取页在 ?v=m 下不被重定向');
+ok(m0.navShown && m0.tabsHidden, '移动版显示独立导航、隐藏三标签');
+ok(m0.toDesktop, '移动版提供「桌面版」入口');
+ok(/\/m\/fill\.html$/.test(m0.base), '移动索取页生成指向 fill.html 的链接');
+
+await page.fill('#c_pass', PASS);
+await page.fill('#c_pass2', PASS);
+await page.fill('#c_label', '移动端走查');
+await page.fill('#c_requester', '张工');
+await page.click('#c_create');
+const mReqCode = await pollValue(page, "document.getElementById('c_outCode').value");
+const mReqLink = await page.evaluate(() => document.getElementById('c_outLink').value);
+ok(!!mReqCode && !mReqCode.includes(PASS), '移动索取页生成请求码且不含口令明文');
+ok(/\/m\/fill\.html#r=/.test(mReqLink), '请求链接指向独立移动填写页');
+
+await page.goto(`${M}/fill.html?v=m#r=${mReqCode}`);
+await page.waitForSelector('#f_account', { timeout: 15000 });
+await installAlertHook(page);
+await page.fill('#f_system', '移动后台');
+await page.fill('#f_account', 'mobile_user');
+await page.fill('#f_password', 'MobileP@ss-测试');
+await page.fill('#f_password_confirm', 'MobileP@ss-测试');
+await page.click('#f_submit');
+const mBackCode = await pollValue(page, "document.getElementById('f_outCode').value");
+const mBackLink = await page.evaluate(() => document.getElementById('f_outLink').value);
+ok(!!mBackCode && !/MobileP@ss/.test(mBackCode), '移动填写页生成回传码且不含明文');
+ok(/\/m\/view\.html#c=/.test(mBackLink), '回传链接指向独立移动查看页');
+
+await page.goto(`${M}/view.html?v=m#c=${mBackCode}`);
+await page.waitForSelector('#v_pass', { timeout: 15000 });
+await page.fill('#v_pass', PASS);
+await page.click('#v_btn');
+let mView = '';
+for (let i = 0; i < 40; i++) {
+  await page.waitForTimeout(250);
+  mView = await page.evaluate(() => document.getElementById('v_password').textContent);
+  if (mView === 'MobileP@ss-测试') break;
+}
+ok(mView === 'MobileP@ss-测试', '移动查看页输入口令后解密成功' + (mView === 'MobileP@ss-测试' ? '' : ' → ' + mView));
+
+await page.goto(`${M}/index.html?v=m`);
+await installAlertHook(page);
+const mHome = await page.evaluate(() => ({
+  hero: document.querySelector('.hero h1') ? document.querySelector('.hero h1').textContent.replace(/\s+/g, '') : '',
+  links: [...document.querySelectorAll('a[href]')].map((a) => a.getAttribute('href'))
+}));
+ok(/把密码装进瓶里/.test(mHome.hero), '移动首页展示品牌主标题');
+ok(['./request.html', './fill.html', './view.html', '../app.html?v=d'].every((h) => mHome.links.includes(h)), '移动首页四个入口齐全');
+
+await page.goto(BASE + '?v=d');
+await installAlertHook(page);
+const d0 = await page.evaluate(() => ({
+  path: location.pathname,
+  toMobile: !document.getElementById('toMobile').classList.contains('hide'),
+  navHidden: document.getElementById('mobileNav').classList.contains('hide')
+}));
+ok(/\/app\.html$/.test(d0.path) && d0.toMobile && d0.navHidden, '桌面页在 ?v=d 下保持桌面版并显示「移动版」入口');
 
 server.close();
 await task.finish({ keep: false }).catch(() => {});
