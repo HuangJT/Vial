@@ -69,10 +69,140 @@ export function writeAppPage(outPath, opts = {}) {
   return { path: outPath, bytes: Buffer.byteLength(html) };
 }
 
+/**
+ * MCP 运行时需要的文件清单。
+ * 这些文件必须留在用户本机（要写私钥、要 spawn 子进程），但可以通过站点分发，
+ * 让 Agent 用一条命令下载安装，免去 clone 整个仓库。
+ */
+const RUNTIME_FILES = [
+  'mcp/vial-mcp-server.mjs',
+  'bin/vial.mjs',
+  'scripts/build.mjs',
+  'src/app/app.html',
+  'src/app/app.js',
+  'src/core/crypto.cjs',
+  'site/assets/tokens.css',
+  'package.json'
+];
+
+/**
+ * 打包 MCP 运行时为 zip，发布到 site/vial-mcp.zip，供 Agent 一条命令下载安装。
+ *
+ * zip 格式自己写（store 无压缩），不依赖外部 zip 命令：
+ * 仓库要求 Node ≥ 18，而 zlib.crc32 是 v22.2+ 才有的，所以 CRC32 自行实现。
+ */
+const CRC_TABLE = (() => {
+  const t = new Uint32Array(256);
+  for (let i = 0; i < 256; i++) {
+    let c = i;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    t[i] = c >>> 0;
+  }
+  return t;
+})();
+
+function crc32(buf) {
+  let c = 0xffffffff;
+  for (let i = 0; i < buf.length; i++) c = CRC_TABLE[(c ^ buf[i]) & 0xff] ^ (c >>> 8);
+  return (c ^ 0xffffffff) >>> 0;
+}
+
+/** 生成一个 zip（仅 store 方法，Windows / macOS / Linux 均可直接解压） */
+function makeZip(entries) {
+  const chunks = [];
+  const central = [];
+  let offset = 0;
+  for (const { name, data } of entries) {
+    const nameBuf = Buffer.from(name, 'utf8');
+    const crc = crc32(data);
+    const local = Buffer.alloc(30);
+    local.writeUInt32LE(0x04034b50, 0); // 本地文件头签名
+    local.writeUInt16LE(20, 4); // 解压所需版本
+    local.writeUInt16LE(0x0800, 6); // 通用标志：文件名为 UTF-8
+    local.writeUInt16LE(0, 8); // 压缩方法 0 = store
+    local.writeUInt16LE(0, 10); // 修改时间
+    local.writeUInt16LE(0x21, 12); // 修改日期（1980-01-01）
+    local.writeUInt32LE(crc, 14);
+    local.writeUInt32LE(data.length, 18); // 压缩后大小
+    local.writeUInt32LE(data.length, 22); // 原始大小
+    local.writeUInt16LE(nameBuf.length, 26);
+    local.writeUInt16LE(0, 28); // 扩展字段长度
+    chunks.push(local, nameBuf, data);
+
+    const cd = Buffer.alloc(46);
+    cd.writeUInt32LE(0x02014b50, 0); // 中央目录签名
+    cd.writeUInt16LE(20, 4);
+    cd.writeUInt16LE(20, 6);
+    cd.writeUInt16LE(0x0800, 8);
+    cd.writeUInt16LE(0, 10);
+    cd.writeUInt16LE(0, 12);
+    cd.writeUInt16LE(0x21, 14);
+    cd.writeUInt32LE(crc, 16);
+    cd.writeUInt32LE(data.length, 20);
+    cd.writeUInt32LE(data.length, 24);
+    cd.writeUInt16LE(nameBuf.length, 28);
+    cd.writeUInt16LE(0, 30);
+    cd.writeUInt16LE(0, 32);
+    cd.writeUInt16LE(0, 34);
+    cd.writeUInt16LE(0, 36);
+    cd.writeUInt32LE(0, 38);
+    cd.writeUInt32LE(offset, 42); // 本地头偏移
+    central.push(cd, nameBuf);
+
+    offset += local.length + nameBuf.length + data.length;
+  }
+  const centralBuf = Buffer.concat(central);
+  const end = Buffer.alloc(22);
+  end.writeUInt32LE(0x06054b50, 0); // 中央目录结束签名
+  end.writeUInt16LE(0, 4);
+  end.writeUInt16LE(0, 6);
+  end.writeUInt16LE(entries.length, 8);
+  end.writeUInt16LE(entries.length, 10);
+  end.writeUInt32LE(centralBuf.length, 12);
+  end.writeUInt32LE(offset, 16);
+  end.writeUInt16LE(0, 20);
+  return Buffer.concat([...chunks, centralBuf, end]);
+}
+
+/**
+ * 打包运行时并发布到 site/vial-mcp.zip。
+ * 目录结构与仓库一致，解压后直接 `node mcp/vial-mcp-server.mjs` 即可。
+ */
+export function publishRuntime(outFile = path.join(ROOT, 'site/vial-mcp.zip')) {
+  const entries = [];
+  let bytes = 0;
+  for (const rel of RUNTIME_FILES) {
+    const src = path.join(ROOT, rel);
+    if (!fs.existsSync(src)) throw new Error(`运行时缺少文件：${rel}`);
+    const data = fs.readFileSync(src);
+    bytes += data.length;
+    entries.push({ name: `vial-mcp/${rel.split(path.sep).join('/')}`, data });
+  }
+  // 清单随包分发：Agent 解压后可自检文件是否齐全
+  const manifest = {
+    entry: 'mcp/vial-mcp-server.mjs',
+    files: RUNTIME_FILES,
+    bytes,
+    node: '>=18'
+  };
+  entries.push({
+    name: 'vial-mcp/manifest.json',
+    data: Buffer.from(JSON.stringify(manifest, null, 2) + '\n', 'utf8')
+  });
+
+  const zip = makeZip(entries);
+  fs.mkdirSync(path.dirname(outFile), { recursive: true });
+  fs.writeFileSync(outFile, zip);
+  return { path: outFile, files: entries.length, rawBytes: bytes, zipBytes: zip.length };
+}
+
 // 直接运行：构建默认产物
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const i = process.argv.indexOf('--out');
   const out = i > -1 ? path.resolve(process.argv[i + 1]) : path.join(ROOT, 'site/app.html');
   const r = writeAppPage(out);
   console.log(`✅ 已构建 ${path.relative(ROOT, r.path) || r.path}（${(r.bytes / 1024).toFixed(1)} KB）`);
+
+  const rt = publishRuntime();
+  console.log(`✅ 已打包 MCP 运行时 ${path.relative(ROOT, rt.path)}（${rt.files} 个条目，${(rt.zipBytes / 1024).toFixed(1)} KB）`);
 }

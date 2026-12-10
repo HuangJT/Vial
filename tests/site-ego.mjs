@@ -28,7 +28,8 @@ const files = {
   '/app.html': 'app.html',
   '/assets/tokens.css': 'assets/tokens.css',
   '/assets/site.css': 'assets/site.css',
-  '/assets/logo.svg': 'assets/logo.svg'
+  '/assets/logo.svg': 'assets/logo.svg',
+  '/vial-mcp.zip': 'vial-mcp.zip'
 };
 const server = http.createServer(async (req, res) => {
   const p = req.url.split('?')[0];
@@ -40,7 +41,13 @@ const server = http.createServer(async (req, res) => {
   }
   try {
     const buf = await fs.readFile(`${SITE}/${f}`);
-    const type = f.endsWith('.css') ? 'text/css' : f.endsWith('.svg') ? 'image/svg+xml' : 'text/html; charset=utf-8';
+    const type = f.endsWith('.css')
+      ? 'text/css'
+      : f.endsWith('.svg')
+        ? 'image/svg+xml'
+        : f.endsWith('.zip')
+          ? 'application/zip'
+          : 'text/html; charset=utf-8';
     res.writeHead(200, { 'content-type': type });
     res.end(buf);
   } catch (e) {
@@ -107,7 +114,9 @@ for (const [label, text] of [
   ['页脚', '© 2026 Vial 瓶中信'],
   // 安装步骤必须可照做：前置条件、验证方法、链接 vs 附件的关键开关
   ['Node 版本要求', 'Node ≥ 18'],
-  ['放置仓库', '放置仓库'],
+  ['方式一', '让 Agent 自己装'],
+  ['方式二', '手动配置'],
+  ['zip 下载', 'vial-mcp.zip'],
   ['验证安装', '验证装好了'],
   ['重启提示', '新开一个回合'],
   ['验证方法', 'vial_status'],
@@ -126,6 +135,19 @@ const cfgHasUrl = await page.evaluate(() =>
 );
 cfgHasUrl.forEach((c) => ok(c.has, `${c.id} 配置含 VIAL_PAGE_URL`));
 
+// 「让 Agent 自己装」的提示词必须用当前域名，且 zip 真的能下载
+const auto = await page.evaluate(() => {
+  const el = document.getElementById('cfg-auto');
+  return { text: el ? el.textContent : '' };
+});
+ok(auto.text.length > 200, '自动安装提示词已生成');
+ok(auto.text.includes(`${BASE}/vial-mcp.zip`), '提示词里的 zip 地址指向当前域名');
+ok(auto.text.includes('VIAL_PAGE_URL'), '提示词要求配置 VIAL_PAGE_URL');
+ok(/解压/.test(auto.text) && /mcp\/vial-mcp-server\.mjs/.test(auto.text), '提示词说明解压后的入口路径');
+
+// zip 必须真的能下载（否则方式一整条路径是空的）
+const zipRes = await page.fetch(`${BASE}/vial-mcp.zip`, { method: 'HEAD' }).catch(() => null);
+ok(!!zipRes && zipRes.status === 200, `vial-mcp.zip 可下载（HTTP ${zipRes ? zipRes.status : 'ERR'}）`);
 
 /* 复制按钮 */
 console.log('\n■ 复制按钮');

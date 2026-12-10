@@ -63,18 +63,26 @@
 
   <section class="section" id="install">
     <h2>安装</h2>
-    <p class="sub">需要 Node ≥ 18（零依赖，无需 npm install）。把仓库放到本机任意位置，路径替换成实际位置。</p>
+    <p class="sub">需要 Node ≥ 18（零依赖，无需 npm install）。两种方式：让 Agent 自己装，或手动配。</p>
 
     <div class="card">
-      <h3>1. 放置仓库</h3>
-      <p class="muted">假设放在 <code>~/vial</code>，则 MCP 入口是 <code>~/vial/mcp/vial-mcp-server.mjs</code>。下文配置里的 <code>/path/to/vial</code> 都指这个目录。</p>
-      <pre class="code">node --version          # 需 ≥ 18
-ls ~/vial/mcp/vial-mcp-server.mjs   # 确认文件在</pre>
+      <h3>方式一：让 Agent 自己装（推荐）</h3>
+      <p class="muted">
+        复制下面这段发给 Agent，它会自己下载、解压、写好配置并告诉你重启。
+        提示词里的地址已按你当前访问的域名填好，无需修改。
+      </p>
+      <pre class="code" id="cfg-auto"></pre>
+      <div class="btns"><button type="button" class="btn-primary" style="width:auto;margin-top:0" data-copy-target="cfg-auto">复制提示词</button></div>
+      <p class="muted">Agent 需要能执行 shell 命令。装完<strong>重启客户端或新开一个回合</strong>，工具清单才会刷新。</p>
     </div>
 
     <div class="card">
-      <h3>2. 注册 MCP Server</h3>
-      <p class="muted">选你用的客户端。配完<strong>重启客户端或新开一个回合</strong>，工具清单才会刷新。</p>
+      <h3>方式二：手动配置</h3>
+      <p class="muted">
+        下载并解压后，假设解压到 <code>~/vial-mcp</code>，
+        则入口是 <code>~/vial-mcp/mcp/vial-mcp-server.mjs</code>。下文配置里的 <code>/path/to/vial</code> 都指这个目录。
+      </p>
+      <div class="btns"><a class="btn-link" href="vial-mcp.zip" download>下载 vial-mcp.zip</a></div>
       <pre class="code">node --version                       # 需 ≥ 18
 ls ~/vial-mcp/mcp/vial-mcp-server.mjs   # 确认文件在</pre>
 
@@ -136,7 +144,7 @@ ls ~/vial-mcp/mcp/vial-mcp-server.mjs   # 确认文件在</pre>
     </div>
 
     <div class="card">
-      <h3>3. 验证装好了</h3>
+      <h3>验证装好了</h3>
       <p class="muted">重启客户端后，让 Agent 跑一句：</p>
       <pre class="code" id="cfg-verify">列一下本机的凭据请求状态</pre>
       <p class="muted">Agent 应该调用 <code>vial_status</code> 并回「本机还没有任何凭据请求」。看到这句话就说明工具已挂载。</p>
@@ -196,6 +204,48 @@ ls ~/vial-mcp/mcp/vial-mcp-server.mjs   # 确认文件在</pre>
 <script>
 (function () {
   'use strict';
+
+  /* 方式一的提示词：地址取当前页面所在域名，用户复制即可直接用。
+     页面若是 file:// 打开的，origin 是 null，这时退回占位符让用户自己替换。 */
+  (function fillAutoPrompt() {
+    var el = document.getElementById('cfg-auto');
+    if (!el) return;
+    var base = location.origin && location.origin !== 'null'
+      ? location.origin + location.pathname.replace(/[^/]*$/, '')
+      : 'https://你的域名/';
+    var zip = base + 'vial-mcp.zip';
+    var page = base + 'app.html';
+    el.textContent = [
+      '请帮我安装 Vial MCP Server（让 AI 索要密码时明文不进对话）。按下面步骤执行：',
+      '',
+      '1. 下载并解压到 ~/vial-mcp：',
+      '   ' + zip,
+      '   解压后应存在 ~/vial-mcp/mcp/vial-mcp-server.mjs',
+      '',
+      '2. 确认 Node ≥ 18（运行 node --version）。',
+      '',
+      '3. 把下面这段写进 MCP 配置文件（把 <客户端> 换成你实际用的客户端路径，',
+      '   并把 ~/vial-mcp 换成真实绝对路径）：',
+      '',
+      '   {',
+      '     "mcpServers": {',
+      '       "vial": {',
+      '         "command": "node",',
+      '         "args": ["<解压根目录>/mcp/vial-mcp-server.mjs"],',
+      '         "env": { "VIAL_PAGE_URL": "' + page + '" }',
+      '       }',
+      '     }',
+      '   }',
+      '',
+      '4. 装完告诉我需要重启客户端或新开回合。',
+      '',
+      '注意：',
+      '- VIAL_PAGE_URL 必须填，填了才能生成用户点开即填的链接；',
+      '- 私钥存在 ~/.vial/keys，不要读取、复制或提交到版本库；',
+      '- 以后需要用户账号密码时，直接调用 vial_request 生成链接，',
+      '  不要在对话里索要明文。'
+    ].join('\n');
+  })();
 
   document.querySelectorAll('[data-copy-target]').forEach(function (btn) {
     btn.addEventListener('click', function () {
