@@ -370,8 +370,8 @@ const gen = await page.evaluate(() => {
   const kinds = [/[0-9]/, /[a-z]/, /[A-Z]/, /[^A-Za-z0-9\s]/].filter((r) => r.test(p)).length;
   return { pass: p, len: p.length, kinds: kinds, strength: document.getElementById('c_strength').textContent };
 });
-ok(gen.len === 8 && gen.kinds === 2, `随机生成 8 位两类字符（${gen.pass}，${gen.kinds} 类）`);
-ok(/8 位随机口令/.test(gen.strength), '随机生成文案同步为 8 位');
+ok(gen.len === 16 && gen.kinds === 4, `随机生成 16 位四类字符（${gen.pass}，${gen.kinds} 类）`);
+ok(/16 位随机口令/.test(gen.strength), '随机生成文案同步为 16 位');
 
 await page.click('#c_remember');
 const modalOn = await page.evaluate(() => !document.getElementById('rememberModal').classList.contains('hide'));

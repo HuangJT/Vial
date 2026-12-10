@@ -289,11 +289,11 @@
   $('c_pass2').oninput = onPassInput;
 
   $('c_gen').onclick = () => {
-    const p = Core.generatePassphrase();
+    const p = Core.generatePassphrase(16);
     $('c_pass').value = p;
     $('c_pass2').value = p;
     onPassInput();
-    $('c_strength').textContent = '已生成 8 位随机口令（数字 / 大写 / 小写 / 特殊中随机 2 类），请复制保存。';
+    $('c_strength').textContent = '已生成 16 位随机口令（四类字符各至少一个），请务必复制保存。';
     saveRememberedPass(p);
   };
 

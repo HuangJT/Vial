@@ -36,17 +36,17 @@ for (const [p, expect] of [
 }
 const kindCount = (s) =>
   [/[0-9]/, /[a-z]/, /[A-Z]/, /[^A-Za-z0-9\s]/].filter((r) => r.test(s)).length;
-const gen = Core.generatePassphrase();
+const gen = Core.generatePassphrase(16);
 ok(
-  Core.validatePassphrase(gen).ok && gen.length === 8 && kindCount(gen) === 2,
-  `随机口令默认 8 位两类字符（${gen}，${kindCount(gen)} 类）`
+  Core.validatePassphrase(gen).ok && gen.length === 16 && kindCount(gen) === 4,
+  `随机口令默认 16 位四类字符（${gen}，${kindCount(gen)} 类）`
 );
-let alwaysTwo = true;
+let alwaysFour = true;
 for (let i = 0; i < 50; i++) {
   const g = Core.generatePassphrase();
-  if (g.length !== 8 || kindCount(g) !== 2 || !Core.validatePassphrase(g).ok) alwaysTwo = false;
+  if (g.length !== 16 || kindCount(g) !== 4 || !Core.validatePassphrase(g).ok) alwaysFour = false;
 }
-ok(alwaysTwo, '随机口令连续 50 次均为 8 位且恰好两类字符');
+ok(alwaysFour, '随机口令连续 50 次均为 16 位且恰好四类字符');
 
 console.log('\n■ 强度估计');
 const s8 = Core.passphraseStrength('Abcdef1!');
