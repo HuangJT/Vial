@@ -703,8 +703,68 @@
     state.lastPayload = null;
   }
 
+  /**
+   * v1 密钥模式：从 `#clreq=<base64url(JSON)>` 读取内嵌配置。
+   * CLI 的 `--page-url` 用这个 hash 键生成请求链接（见 bin/vial.mjs），
+   * 因此托管在同域名的通用页（内嵌 config 为 null）也能直接变成填写页。
+   */
+  function cfgFromHash() {
+    const hash = location.hash || '';
+    // 先判断有没有 clreq 键，再用宽松模式取值：否则链接里出现非法字符时
+    // 会因为不匹配而静默落到普通页，用户只看到空白表单而无任何提示。
+    if (!/[#&]clreq=/.test(hash)) return null;
+    const m = hash.match(/[#&]clreq=([^&#]*)/);
+    try {
+      history.replaceState(null, '', location.pathname + location.search);
+    } catch (e) {}
+    let cfg;
+    try {
+      cfg = JSON.parse(new TextDecoder().decode(Core.unb64u(m[1])));
+    } catch (e) {
+      return { error: '请求链接已损坏，请让对方重新生成一次。' };
+    }
+    if (!cfg || cfg.v !== 1 || !cfg.pub || !cfg.rid || !cfg.exp || !cfg.fp) {
+      return { error: '请求链接内容不完整，请让对方重新生成一次。' };
+    }
+    return { cfg };
+  }
+
+  /** 进入 v1 填写模式（内嵌配置与 #clreq 链接共用） */
+  function enterV1Fill(cfg) {
+    state.cfg = cfg;
+    state.v1 = true;
+    hide('tabs');
+    setMode('fill');
+    hide('reqPasteBox');
+    showRequestInfo({ requester: cfg.requester, label: cfg.label, note: cfg.note, exp: cfg.exp, fp: cfg.fp });
+    buildForm(cfg.fields && cfg.fields.length ? cfg.fields : DEFAULT_FIELDS);
+    if (Date.now() > Number(cfg.exp)) {
+      fatal('该请求已过期，请向对方索取新的页面。');
+      return false;
+    }
+    show('formBox');
+    return true;
+  }
+
   function routeFromHash() {
     const hash = location.hash || '';
+    if (/[#&]clreq=/.test(hash)) {
+      // 同一标签页里换了一条 #clreq= 链接：复位后重新进入 v1 填写模式
+      const r = cfgFromHash();
+      resetAll();
+      hide('errBox');
+      if (r && r.error) {
+        setMode('create');
+        fatal(r.error);
+        return true;
+      }
+      if (r && r.cfg) {
+        show('tabs');
+        enterV1Fill(r.cfg);
+        return true;
+      }
+      return false;
+    }
     const mReq = hash.match(/[#&]r=([A-Za-z0-9_.-]+)/);
     const mTok = hash.match(/[#&]c=([A-Za-z0-9_.-]+)/);
     if (!mReq && !mTok) return false;
@@ -744,20 +804,18 @@
 
   if (cfg && cfg.pub && cfg.rid && cfg.exp && cfg.fp) {
     // v1 密钥模式：由命令行生成的内嵌配置页，只提供填写
-    state.cfg = cfg;
-    state.v1 = true;
-    hide('tabs');
-    setMode('fill');
-    hide('reqPasteBox');
-    showRequestInfo({ requester: cfg.requester, label: cfg.label, note: cfg.note, exp: cfg.exp, fp: cfg.fp });
-    buildForm(cfg.fields && cfg.fields.length ? cfg.fields : DEFAULT_FIELDS);
-    if (Date.now() > Number(cfg.exp)) {
-      fatal('该请求已过期，请向对方索取新的页面。');
-      return;
+    enterV1Fill(cfg);
+  } else {
+    // 通用页：先看是否带 #clreq=（CLI --page-url 生成的请求链接），再看 #r= / #c=
+    const fromLink = cfgFromHash();
+    if (fromLink && fromLink.error) {
+      setMode('create');
+      fatal(fromLink.error);
+    } else if (fromLink && fromLink.cfg) {
+      enterV1Fill(fromLink.cfg);
+    } else if (!routeFromHash()) {
+      setMode('create');
     }
-    show('formBox');
-  } else if (!routeFromHash()) {
-    setMode('create');
   }
 
   if (state.noCrypto) renderDiag();

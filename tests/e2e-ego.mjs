@@ -10,9 +10,13 @@
  */
 import http from 'node:http';
 import os from 'node:os';
+import path from 'node:path';
 import fs from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
 
-const ROOT = require('node:path').resolve(require('node:path').dirname(require('node:url').fileURLToPath(require('node:url').pathToFileURL(__filename).href)), '..');
+// 用相对本文件的位置解析仓库根目录：写死绝对路径会随工作副本搬移而失效，
+// 导致测试静默地去测另一份旧代码（曾经发生过）。
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PAGE_FILE = `${ROOT}/site/app.html`;
 const PASS = 'Tq7#vK2mXp4!';
 const PORT = 8793;
@@ -414,8 +418,92 @@ ok(autoLink.startsWith(BASE + '#r='), '移除页面地址后仍自动生成当�
 
 await page.evaluate(() => localStorage.clear());
 
-/* 9. 运行时健康 */
-console.log('\n■ 9. 运行时健康');
+/* 9. v1 密钥模式的 #clreq= 请求链接（CLI --page-url 的产物） */
+console.log('\n■ 9. #clreq= 请求链接（v1 密钥模式）');
+{
+  const cfg = {
+    v: 1,
+    rid: 'TESTRIDclreq01',
+    exp: Date.now() + 3600_000,
+    fp: 'TESTfp012345678',
+    pub: 'BLpjkWbZLbspdIWCkHyY1af_3Ocp3BtIy0jXXPG6X3y9D535bY08aiXFF7HtrB6YZwz6zrtne243AgD0HR5NTeU',
+    label: 'clreq 回归',
+    requester: '张工',
+    note: '仅查看日志',
+    fields: ['system', 'account', 'password', 'note']
+  };
+  const b64 = Buffer.from(JSON.stringify(cfg), 'utf8').toString('base64url');
+
+  await page.goto(`${BASE}#clreq=${b64}`);
+  await installAlertHook(page);
+  await page.waitForSelector('#f_account', { timeout: 15000 });
+  const cl = await page.evaluate(() => ({
+    hashCleared: !location.hash.includes('clreq'),
+    tabsHidden: document.getElementById('tabs').classList.contains('hide'),
+    formVisible: !document.getElementById('formBox').classList.contains('hide'),
+    pasteHidden: document.getElementById('reqPasteBox').classList.contains('hide'),
+    label: document.getElementById('rLabel').textContent,
+    requester: document.getElementById('rRequester').textContent,
+    note: document.getElementById('rNote').textContent,
+    fp: document.getElementById('rFp').textContent,
+    err: document.getElementById('errBox').textContent
+  }));
+  ok(cl.hashCleared, '读取后立刻抹掉地址栏 #clreq 片段');
+  ok(cl.tabsHidden && cl.formVisible && cl.pasteHidden, '直接进入填写模式（隐藏 tabs 与粘贴框）');
+  ok(cl.label === 'clreq 回归' && cl.requester === '张工' && cl.note === '仅查看日志', '显示用途 / 请求方 / 说明');
+  ok(cl.fp === 'TESTfp012345678', '显示公钥指纹');
+  ok(!cl.err, '无错误提示');
+
+  // 填完应产出 cl1 令牌（v1 用接收方公钥加密）
+  await page.fill('#f_account', 'clreq_customer');
+  await page.fill('#f_password', 'C1#req-测试-88');
+  await page.fill('#f_password_confirm', 'C1#req-测试-88');
+  await page.click('#f_submit');
+  const v1tok = await pollValue(page, () => document.getElementById('f_outCode').value);
+  ok(!!v1tok && v1tok.startsWith('cl1.'), `产出 cl1 令牌（${v1tok ? v1tok.length : 0} 字符）`);
+  ok(!!v1tok && !v1tok.includes('clreq_customer') && !v1tok.includes('C1#req'), '令牌不含明文账号密码');
+
+  // 损坏的 #clreq 链接应给出明确提示，而不是静默停在空白页
+  await page.goto(`${BASE}#clreq=%%%broken%%%`);
+  await page.waitForTimeout(400);
+  const bad = await page.evaluate(() => ({
+    err: document.getElementById('errBox').textContent,
+    errVisible: !document.getElementById('errBox').classList.contains('hide'),
+    formVisible: !document.getElementById('formBox').classList.contains('hide')
+  }));
+  ok(bad.errVisible && /损坏/.test(bad.err), '损坏的 #clreq 给出明确报错 → ' + bad.err.slice(0, 24));
+  ok(!bad.formVisible, '损坏时不显示填写表单');
+
+  // 过期链接应被拒绝
+  const expired = { ...cfg, rid: 'TESTRIDclreq02', exp: Date.now() - 1000 };
+  const eb64 = Buffer.from(JSON.stringify(expired), 'utf8').toString('base64url');
+  await page.goto(`${BASE}#clreq=${eb64}`);
+  await page.waitForTimeout(400);
+  const exp = await page.evaluate(() => ({
+    err: document.getElementById('errBox').textContent,
+    formVisible: !document.getElementById('formBox').classList.contains('hide')
+  }));
+  ok(/已过期/.test(exp.err), '过期 #clreq 被拒 → ' + exp.err.slice(0, 24));
+  ok(!exp.formVisible, '过期时不显示填写表单');
+
+  // 同一标签页内换一条链接（hashchange）应重新路由
+  const second = { ...cfg, rid: 'TESTRIDclreq03', label: '第二条链接' };
+  const sb64 = Buffer.from(JSON.stringify(second), 'utf8').toString('base64url');
+  await page.goto(`${BASE}#clreq=${b64}`);
+  await page.waitForSelector('#f_account', { timeout: 15000 });
+  await page.evaluate((h) => { location.hash = h; }, `#clreq=${sb64}`);
+  await page.waitForTimeout(500);
+  const sw = await page.evaluate(() => ({
+    label: document.getElementById('rLabel').textContent,
+    formVisible: !document.getElementById('formBox').classList.contains('hide')
+  }));
+  ok(sw.label === '第二条链接' && sw.formVisible, '同一标签页换链接后重新进入填写模式');
+
+  await page.evaluate(() => localStorage.clear());
+}
+
+/* 10. 运行时健康 */
+console.log('\n■ 10. 运行时健康');
 const errs = await page.events().catch(() => []);
 const exceptions = (errs || []).filter((e) => e.type === 'exception' || e.method === 'Runtime.exceptionThrown');
 ok(exceptions.length === 0, '无未捕获异常' + (exceptions.length ? ' → ' + JSON.stringify(exceptions[0]).slice(0, 120) : ''));

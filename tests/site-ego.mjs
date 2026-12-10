@@ -4,9 +4,12 @@
  * 运行：ego-browser nodejs -e "await import('file:///C:/.../vial/tests/site-ego.mjs')"
  */
 import http from 'node:http';
+import path from 'node:path';
 import fs from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
 
-const ROOT = require('node:path').resolve(require('node:path').dirname(require('node:url').fileURLToPath(require('node:url').pathToFileURL(__filename).href)), '..');
+// 相对本文件解析仓库根目录，避免写死绝对路径后测到旧副本
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = `${ROOT}/site`;
 const PORT = 8795;
 
