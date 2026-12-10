@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+    branches: [master, main]
+
+jobs:
+  test:
+    name: 密码学与 CLI 测试
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: ['18', '20', '22']
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+
+      - name: 密码学单元测试
+        run: node tests/run.mjs crypto
+
+      - name: CLI 与 MCP 测试
+        run: node tests/run.mjs cli
+
+      # e2e / site 套件依赖 ego-browser 驱动真实浏览器，CI 环境不装；
+      # 本地跑 `npm test` 会执行全部四个套件。
+
+  build:
+    name: 构建产物一致性
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: 构建
+        run: node scripts/build.mjs
+
+      # site/ 下的 app.html 与 vial-mcp.zip 是构建产物，已入库。
+      # 构建后若产生差异，说明有人改了源码却没重新构建。
+      - name: 检查产物是否与入库版本一致
+        run: |
+          if ! git diff --quiet -- site/; then
+            echo "::error::site/ 产物与源码不一致，请本地执行 node scripts/build.mjs 后提交"
+            git diff --stat -- site/
+            exit 1
+          fi
