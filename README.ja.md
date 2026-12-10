@@ -145,6 +145,7 @@ vial/
 ├── site/           公式サイト + 機能ページ + MCP 導入手順（GitHub Pages のデプロイ元）
 ├── src/core/       ブラウザと Node で共有する暗号コア
 ├── src/app/        機能ページのテンプレートとロジック
+├── src/i18n/       多言語ランタイムと辞書（中国語が原文、en / ja は別ファイル）
 ├── bin/            CLI エントリ
 ├── mcp/            MCP サーバー
 ├── skill/          Agent Skill 形式
@@ -155,27 +156,29 @@ vial/
 ## 開発
 
 ```bash
-node scripts/build.mjs     # site/app.html と site/vial-mcp.zip をビルド
-node tests/run.mjs         # 全テスト（e2e / site は ego-browser が必要）
+node scripts/build.mjs     # site/app.html・site/assets/i18n.js・site/vial-mcp.zip をビルド
+node tests/run.mjs         # 全テスト（e2e / site / i18n-e2e は ego-browser が必要）
 node tests/run.mjs crypto  # 暗号ユニットテスト（依存なし）
+node tests/run.mjs i18n    # i18n 静的チェック（依存なし）
 node tests/run.mjs cli     # CLI と MCP のテスト（依存なし）
 ```
 
-`site/app.html` と `site/vial-mcp.zip` はビルド成果物でリポジトリにコミット済みです。`src/` を変更したら再ビルドして成果物もコミットしてください。CI が成果物とソースの整合性を検証します。
+`site/app.html`・`site/assets/i18n.js`・`site/vial-mcp.zip` はビルド成果物でリポジトリにコミット済みです。`src/` を変更したら再ビルドして成果物もコミットしてください。CI が成果物とソースの整合性を検証します。
 
 ## コントリビューション
 
 PR を歓迎します。提出前に確認してください：
 
-1. `node tests/run.mjs crypto` と `node tests/run.mjs cli` が通る（どちらも依存なしで CI で実行されます）
+1. `node tests/run.mjs crypto`・`node tests/run.mjs i18n`・`node tests/run.mjs cli` が通る（いずれも依存なしで CI で実行されます）
 2. `src/` や `site/` のソースを変更した場合、`node scripts/build.mjs` を実行して成果物もコミット
-3. 暗号に関わる変更は、PR に脅威モデルの変化を記載
-4. 実際の認証情報・鍵・ローカルの絶対パスをコミットしない
+3. UI 文言を変更した場合、`src/i18n/en.json` と `src/i18n/ja.json` に対応する項目を追加（`node tests/run.mjs i18n` が不足項目を指摘します）
+4. 暗号に関わる変更は、PR に脅威モデルの変化を記載
+5. 実際の認証情報・鍵・ローカルの絶対パスをコミットしない
 
 ```bash
 git checkout -b feat/your-change
 # ... 変更 ...
-node tests/run.mjs crypto && node tests/run.mjs cli
+node tests/run.mjs crypto && node tests/run.mjs i18n && node tests/run.mjs cli
 git commit -m "feat: your change"
 git push origin feat/your-change
 ```

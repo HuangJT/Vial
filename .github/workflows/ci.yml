@@ -8,7 +8,7 @@ on:
 
 jobs:
   test:
-    name: 密码学与 CLI 测试
+    name: 密码学、i18n 与 CLI 测试
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -24,11 +24,16 @@ jobs:
       - name: 密码学单元测试
         run: node tests/run.mjs crypto
 
+      # 词典漏一条、占位符写错，页面都不报错，只会把中文混进英文界面；
+      # 这层静态校验专门拦这类问题
+      - name: i18n 静态校验
+        run: node tests/run.mjs i18n
+
       - name: CLI 与 MCP 测试
         run: node tests/run.mjs cli
 
-      # e2e / site 套件依赖 ego-browser 驱动真实浏览器，CI 环境不装；
-      # 本地跑 `npm test` 会执行全部四个套件。
+      # e2e / site / i18n-e2e 套件依赖 ego-browser 驱动真实浏览器，CI 环境不装；
+      # 本地跑 `npm test` 会执行全部套件。
 
   build:
     name: 构建产物一致性

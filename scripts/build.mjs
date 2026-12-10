@@ -2,12 +2,13 @@
 /**
  * Vial 构建脚本
  *
- *   node scripts/build.mjs            构建 site/app.html（单文件、零外链）
+ *   node scripts/build.mjs            构建 site/app.html（单文件、零外链）+ 打包 MCP 运行时
  *   node scripts/build.mjs --out x.html  输出到指定路径（CLI 的 page 命令用）
  *
- * 产物是「一个文件搞定三件事」的功能页：CSS、密码学核心、页面逻辑全部内联，
- * 因此可以直接双击打开（file://）、可以作为附件发送、也可以部署到任意 https 静态空间，
- * 且页面内不含任何外部资源引用（已由 CSP 禁止外发）。
+ * 产物是「一个文件搞定三件事」的功能页：CSS、密码学核心、i18n 运行时与词典、
+ * 页面逻辑全部内联，因此可以直接双击打开（file://）、可以作为附件发送、
+ * 也可以部署到任意 https 静态空间，且页面内不含任何外部资源引用
+ * （已由 CSP 禁止外发）。
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -18,12 +19,17 @@ const P = {
   template: path.join(ROOT, 'src/app/app.html'),
   tokens: path.join(ROOT, 'site/assets/tokens.css'),
   core: path.join(ROOT, 'src/core/crypto.cjs'),
-  app: path.join(ROOT, 'src/app/app.js')
+  app: path.join(ROOT, 'src/app/app.js'),
+  i18n: path.join(ROOT, 'src/i18n/i18n.js')
 };
+
+/** 词典要内联的语种（中文是原文，不入词典） */
+export const I18N_LANGS = ['en', 'ja'];
 
 const MARK = {
   tokens: '/*__VIAL_TOKENS__*/',
   core: '/*__VIAL_CORE__*/',
+  i18n: '/*__VIAL_I18N__*/',
   app: '/*__VIAL_APP__*/',
   config: '<script id="vial-config" type="application/json">null</script>'
 };
@@ -31,6 +37,53 @@ const MARK = {
 function read(p) {
   if (!fs.existsSync(p)) throw new Error(`构建缺少文件：${p}`);
   return fs.readFileSync(p, 'utf8');
+}
+
+/** 内联进 <script> 的代码里不能出现 </script，否则会提前截断脚本块 */
+function assertInlinable(name, code) {
+  if (/<\/script/i.test(code)) throw new Error(`${name} 含 </script，无法安全内联`);
+}
+
+/**
+ * 生成内联的 i18n 脚本：运行时 + 各语种词典 + 一次 init()。
+ *
+ * 词典作为 JSON 字面量内联而不是 fetch：CSP 是 connect-src 'none'，
+ * 且页面必须能作为本地文件双击打开。
+ *
+ * 这里的 init() 必须在 app.js 之前执行：app.js 模块加载时会立刻读一遍当前
+ * 语言的动态文案（DEFS、初始提示），i18n 未就绪就会退回中文。
+ */
+export function buildI18nScript() {
+  const runtime = read(P.i18n);
+  assertInlinable('i18n.js', runtime);
+
+  const dicts = {};
+  for (const lang of I18N_LANGS) {
+    const file = path.join(ROOT, `src/i18n/${lang}.json`);
+    if (!fs.existsSync(file)) throw new Error(`构建缺少词典：${path.relative(ROOT, file)}`);
+    // 解析一次再序列化：既是 JSON 合法性校验，也丢掉注释与多余空白
+    const json = JSON.stringify(JSON.parse(fs.readFileSync(file, 'utf8')));
+    assertInlinable(`${lang}.json`, json);
+    dicts[lang] = json;
+  }
+
+  const lines = [
+    runtime,
+    '',
+    '// ── 词典与启动（由 scripts/build.mjs 内联生成） ──────────────────────',
+    '(function () {',
+    '  var dicts = {'
+  ];
+  for (const lang of I18N_LANGS) lines.push(`    ${lang}: ${dicts[lang]},`);
+  lines.push(
+    '  };',
+    '  window.VialI18n.init({ dicts: dicts });',
+    '})();'
+  );
+
+  const out = lines.join('\n');
+  assertInlinable('i18n 引导', out);
+  return out;
 }
 
 /**
@@ -44,9 +97,10 @@ export function buildAppPage(opts = {}) {
   for (const m of Object.values(MARK)) {
     if (!tpl.includes(m)) throw new Error(`模板缺少占位符：${m}`);
   }
-  // 核心代码里不能出现 </script，否则内联会截断脚本块
   const core = read(P.core);
-  if (/<\/script/i.test(core)) throw new Error('crypto.cjs 含 </script，无法安全内联');
+  assertInlinable('crypto.cjs', core);
+  const app = read(P.app);
+  assertInlinable('app.js', app);
 
   const cfgJson = config
     ? JSON.stringify(config)
@@ -58,7 +112,8 @@ export function buildAppPage(opts = {}) {
   return tpl
     .replace(MARK.tokens, () => read(P.tokens))
     .replace(MARK.core, () => core)
-    .replace(MARK.app, () => read(P.app))
+    .replace(MARK.i18n, () => buildI18nScript())
+    .replace(MARK.app, () => app)
     .replace(MARK.config, () => `<script id="vial-config" type="application/json">${cfgJson}</script>`);
 }
 
@@ -81,6 +136,9 @@ const RUNTIME_FILES = [
   'src/app/app.html',
   'src/app/app.js',
   'src/core/crypto.cjs',
+  'src/i18n/i18n.js',
+  'src/i18n/en.json',
+  'src/i18n/ja.json',
   'site/assets/tokens.css',
   'package.json'
 ];
@@ -165,7 +223,7 @@ function makeZip(entries) {
 }
 
 /**
- * 打包运行时并发布到 site/vial-mcp.zip。
+ * 打包 MCP 运行时并发布到 site/vial-mcp.zip。
  * 目录结构与仓库一致，解压后直接 `node mcp/vial-mcp-server.mjs` 即可。
  *
  * 换行符统一成 LF：仓库里存的是 LF（Windows 上 core.autocrlf 会把工作区
@@ -200,12 +258,30 @@ export function publishRuntime(outFile = path.join(ROOT, 'site/vial-mcp.zip')) {
   return { path: outFile, files: entries.length, rawBytes: bytes, zipBytes: zip.length };
 }
 
+/**
+ * 把 i18n 运行时与词典发布为 site/assets/i18n.js，供官网与 MCP 文档页引用。
+ *
+ * 功能页（app.html）必须自包含（作为附件发送、file:// 双击打开），所以词典
+ * 内联进 HTML；静态页则共用这一份构建产物，避免把 70KB 词典在两个页面里各存一份。
+ * 两者内容同源，都是 buildI18nScript() 的输出。
+ */
+export function publishI18nAsset(outFile = path.join(ROOT, 'site/assets/i18n.js')) {
+  const code = buildI18nScript();
+  fs.mkdirSync(path.dirname(outFile), { recursive: true });
+  // 换行符统一成 LF：与 zip 同理，保证 CI 的产物一致性校验在各平台通过
+  fs.writeFileSync(outFile, Buffer.from(code.replace(/\r\n/g, '\n'), 'utf8'));
+  return { path: outFile, bytes: Buffer.byteLength(code) };
+}
+
 // 直接运行：构建默认产物
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const i = process.argv.indexOf('--out');
   const out = i > -1 ? path.resolve(process.argv[i + 1]) : path.join(ROOT, 'site/app.html');
   const r = writeAppPage(out);
   console.log(`✅ 已构建 ${path.relative(ROOT, r.path) || r.path}（${(r.bytes / 1024).toFixed(1)} KB）`);
+
+  const ia = publishI18nAsset();
+  console.log(`✅ 已生成 ${path.relative(ROOT, ia.path)}（${(ia.bytes / 1024).toFixed(1)} KB）`);
 
   const rt = publishRuntime();
   console.log(`✅ 已打包 MCP 运行时 ${path.relative(ROOT, rt.path)}（${rt.files} 个条目，${(rt.zipBytes / 1024).toFixed(1)} KB）`);

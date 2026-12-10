@@ -177,7 +177,8 @@
     font-weight: 400;
   }
   .doc-table tbody td.col-flag::before {
-    content: attr(data-label) '：';
+    /* 分隔符由 i18n.js 写入 --vial-label-sep（中文/日文全角冒号，英文半角加空格） */
+    content: attr(data-label) var(--vial-label-sep, '：');
   }
   .doc-table tbody td.col-flag--warn {
     background: var(--warn-bg);

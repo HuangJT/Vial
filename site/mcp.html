@@ -35,6 +35,8 @@
       <a href="index.html#safe" class="hide-sm">安全</a>
       <a href="mcp.html" aria-current="page">AI 接入</a>
       <a href="app.html"><button type="button" style="background:var(--amber);border-color:var(--amber);color:var(--amber-ink);font-weight:600">我要索取密码</button></a>
+      <!-- 语言切换器由 i18n.js 挂载（放在导航最右） -->
+      <span data-vial-langswitch></span>
     </div>
   </nav>
 
@@ -247,16 +249,28 @@ ls ~/vial-mcp/mcp/vial-mcp-server.mjs   # 确认文件在</pre>
     ].join('\n');
   })();
 
+  /* 复制按钮的反馈文案。
+     按钮本身由 i18n 的 DOM 遍历托管（切换语言会重译），所以这里只负责
+     「点下去之后那 1~2 秒」的临时文案，也必须走 t()，否则英文界面点完
+     会闪一句中文。 */
+  var tr = function (s) { return window.VialI18n ? window.VialI18n.t(s) : s; };
+
   document.querySelectorAll('[data-copy-target]').forEach(function (btn) {
     btn.addEventListener('click', function () {
       var el = document.getElementById(btn.getAttribute('data-copy-target'));
       if (!el) return;
       var text = el.textContent;
-      var done = function () {
-        var old = btn.textContent;
-        btn.textContent = '已复制';
-        setTimeout(function () { btn.textContent = old; }, 1600);
+      // 点下去那一刻的文案（已是当前语言），超时后原样还原
+      var old = btn.textContent;
+      var say = function (msg, ms) {
+        clearTimeout(btn.__vialTimer);
+        btn.textContent = msg;
+        btn.__vialTimer = setTimeout(function () {
+          btn.textContent = btn.__vialOld;
+        }, ms);
       };
+      btn.__vialOld = old;
+      var done = function () { say(tr('已复制'), 1600); };
       var fallback = function () {
         var ta = document.createElement('textarea');
         ta.value = text;
@@ -275,8 +289,7 @@ ls ~/vial-mcp/mcp/vial-mcp-server.mjs   # 确认文件在</pre>
           var sel = window.getSelection();
           sel.removeAllRanges();
           sel.addRange(range);
-          btn.textContent = '已选中，请按 Ctrl/⌘+C';
-          setTimeout(function () { btn.textContent = '复制'; }, 2600);
+          say(tr('已选中，请按 Ctrl/⌘+C'), 2600);
         }
       };
       if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -284,7 +297,19 @@ ls ~/vial-mcp/mcp/vial-mcp-server.mjs   # 确认文件在</pre>
       } else fallback();
     });
   });
+
+  // 切换语言时取消挂起的还原定时器：否则它会把旧语言的文案写回去，
+  // 盖掉 i18n 刚翻译好的按钮文字
+  window.addEventListener('vial:langchange', function () {
+    document.querySelectorAll('[data-copy-target]').forEach(function (btn) {
+      clearTimeout(btn.__vialTimer);
+      btn.__vialOld = null;
+    });
+  });
 })();
 </script>
+
+<!-- 语言切换：与功能页共用同一份 i18n 运行时与词典（由 scripts/build.mjs 生成） -->
+<script src="assets/i18n.js"></script>
 </body>
 </html>

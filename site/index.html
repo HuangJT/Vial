@@ -42,6 +42,8 @@
       <a href="#safe" class="hide-sm">安全</a>
       <a href="mcp.html">AI 接入</a>
       <a href="app.html"><button type="button" style="background:var(--amber);border-color:var(--amber);color:var(--amber-ink);font-weight:600">我要索取密码</button></a>
+      <!-- 语言切换器由 i18n.js 挂载（放在导航最右） -->
+      <span data-vial-langswitch></span>
     </div>
   </nav>
 
@@ -155,5 +157,8 @@
 
   <footer class="site-footer">© 2026 Vial 瓶中信</footer>
 </div>
+
+<!-- 语言切换：与功能页共用同一份 i18n 运行时与词典（由 scripts/build.mjs 生成） -->
+<script src="assets/i18n.js"></script>
 </body>
 </html>
