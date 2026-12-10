@@ -8,6 +8,29 @@
 <title>Vial 瓶中信 · 把密码装进瓶里，不留在聊天里</title>
 <style>
 /*__VIAL_TOKENS__*/
+
+/* ── 信息层级 ──────────────────────────────────────────────────────────
+   标签（深色加粗） > 引导语（正文色） > 辅助说明（小号浅灰） > 元信息
+   原先 label 与 .muted 同为 14px/#6B7280，标签与说明无法区分；
+   这里把两者拉开，并把可选/补充信息降为 .opt。 */
+label { font-size: var(--t-sm); font-weight: 600; color: var(--ink); margin: var(--s-5) 0 6px; }
+label:first-child { margin-top: 0; }
+label .opt { font-weight: 400; color: var(--muted); }
+
+.lead { font-size: var(--t-body); color: var(--ink-2); margin: 0 0 var(--s-5); }
+.hint { font-size: var(--t-xs); color: var(--muted); line-height: 1.5; margin: 6px 0 0; }
+
+input::placeholder, textarea::placeholder { color: #9AA3AD; }
+
+/* 口令规则：改为并排小标签，命中时变绿 */
+.rules { display: flex; flex-wrap: wrap; gap: var(--s-2); margin: var(--s-3) 0 0; }
+.rules > div {
+  font-size: var(--t-xs); color: var(--muted); margin: 0;
+  padding: 3px 9px; border: 1px solid var(--border);
+  border-radius: var(--r-chip); background: var(--canvas);
+}
+.rules > div.on { color: var(--ok); border-color: transparent; background: var(--ok-bg); }
+
 body { padding: var(--s-5) 0 var(--s-8); }
 .topbar { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); margin-bottom: var(--s-5); }
 .brand { display: inline-flex; align-items: center; gap: var(--s-2); font-weight: 600; color: var(--ink); text-decoration: none; }
@@ -28,17 +51,33 @@ body { padding: var(--s-5) 0 var(--s-8); }
   content: '✓'; background: var(--amber); border-color: var(--amber); color: var(--amber-ink);
   font-size: 16px; line-height: 22px; text-align: center; font-weight: 600;
 }
-.checkline label { margin: 0; line-height: 1.45; cursor: pointer; }
-.checkline small { display: block; color: var(--muted); margin-top: 2px; }
+.checkline label { margin: 0; line-height: 1.45; cursor: pointer; font-weight: 600; color: var(--ink); }
+.checkline small { display: block; font-weight: 400; color: var(--muted); font-size: var(--t-xs); margin-top: 2px; }
 .modal { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: var(--s-4); background: rgba(11, 15, 35, .56); }
 .modal__card { width: min(100%, 460px); margin: 0; }
 .modal .btn-primary { width: auto; margin-top: 0; }
 .modal .btns { justify-content: flex-end; }
+
+/* 原理说明：默认折叠，不占据首屏注意力 */
+details.how { padding: var(--s-4) var(--s-5); }
+details.how > summary {
+  cursor: pointer; list-style: none; display: flex; align-items: center; gap: var(--s-2);
+  min-height: 44px; margin: -8px 0; padding: 8px 0;
+  font-size: var(--t-sm); font-weight: 600; color: var(--muted);
+}
+details.how > summary::-webkit-details-marker { display: none; }
+details.how > summary::before { content: '▸'; color: var(--muted); transition: transform .15s; }
+details.how[open] > summary::before { transform: rotate(90deg); }
+details.how[open] > summary { margin-bottom: var(--s-3); }
+details.how ol { margin: 0; font-size: var(--t-sm); color: var(--ink-2); }
+details.how li { margin: 6px 0; }
+
 @media (max-width: 640px) {
   body { padding: var(--s-4) 0 var(--s-7); }
   .topbar { margin-bottom: var(--s-4); }
   .modal .btns { flex-direction: column-reverse; }
   .modal .btns button { width: 100%; }
+  .rules > div { padding: 5px 10px; }
 }
 </style>
 </head>
@@ -101,37 +140,37 @@ body { padding: var(--s-5) 0 var(--s-8); }
   <div id="sec-create">
     <div class="card">
       <h1>我要索取密码</h1>
-      <p class="muted">设置一个只有你知道的口令，生成链接发给对方。对方填写时用不到口令。</p>
+      <p class="lead">设一个只有你知道的口令，生成链接发给对方。对方填写时用不到它。</p>
 
-      <label for="c_pass">口令 *（至少 8 位，至少 2 类字符）</label>
+      <label for="c_pass">口令 *</label>
       <div class="row">
-        <input type="password" id="c_pass" autocomplete="off" spellcheck="false" placeholder="点「随机生成」或输入 12 位以上">
+        <input type="password" id="c_pass" autocomplete="off" spellcheck="false" placeholder="点「随机生成」最稳妥">
         <button type="button" id="c_gen">随机生成</button>
         <button type="button" id="c_show">显示</button>
       </div>
       <div class="rules" id="c_rules"></div>
       <div class="bar"><i id="c_bar"></i></div>
-      <p class="muted" id="c_strength">尚未输入口令</p>
+      <p class="hint" id="c_strength">尚未输入口令</p>
 
       <label for="c_pass2">再输入一次口令 *</label>
       <input type="password" id="c_pass2" autocomplete="off" spellcheck="false" placeholder="请再次输入上方口令">
-      <p class="muted" id="c_matchHint" aria-live="polite"></p>
+      <p class="hint" id="c_matchHint" aria-live="polite"></p>
 
       <div class="checkline">
         <input type="checkbox" id="c_remember">
-        <label for="c_remember">记住口令 7 天<small>仅保存在本机浏览器；公共电脑或他人设备请勿勾选。</small></label>
+        <label for="c_remember">记住口令 7 天<small>仅保存在本机浏览器。公共电脑或他人设备请勿勾选。</small></label>
       </div>
 
-      <label for="c_label">用途 *（会显示给对方）</label>
+      <label for="c_label">用途 *<span class="opt"> · 会显示给对方</span></label>
       <input type="text" id="c_label" placeholder="例如：排查订单同步异常，需要登录后台">
 
       <label for="c_requester">你的称呼</label>
       <input type="text" id="c_requester" placeholder="例如：张工 · 技术支持">
 
-      <label for="c_note">给对方的话（可选）</label>
-      <textarea id="c_note" placeholder="例如：仅用于查看日志，排查完请立即修改密码；建议提供临时只读账号"></textarea>
+      <label for="c_note">给对方的话<span class="opt"> · 可选</span></label>
+      <textarea id="c_note" placeholder="例如：仅用于查看日志，排查完请立即修改密码"></textarea>
 
-      <label for="c_ttl">有效期（分钟）</label>
+      <label for="c_ttl">有效期<span class="opt"> · 分钟</span></label>
       <input type="number" id="c_ttl" value="60" min="1" max="43200">
 
       <button class="btn-primary" id="c_create" type="button">生成索取链接</button>
@@ -139,17 +178,17 @@ body { padding: var(--s-5) 0 var(--s-8); }
 
     <div class="card hide" id="c_result">
       <h2>已生成，请复制并发给对方</h2>
-      <div class="banner banner--amber"><strong>口令请自行保管好</strong>（建议存进密码管理器）。丢失后无法找回，只能重新生成一次请求。</div>
-      <label for="c_outLink">请求链接（对方点开即可填写）</label>
+      <div class="banner banner--amber"><strong>口令请自行保管好。</strong>丢失后无法找回，只能重新生成一次请求。</div>
+      <label for="c_outLink">请求链接<span class="opt"> · 对方点开即可填写</span></label>
       <textarea id="c_outLink" class="token" readonly></textarea>
       <div class="btns btns--stack">
         <button type="button" id="c_copyLink" class="btn-dark">复制链接</button>
         <button type="button" id="c_copyCode">复制请求码</button>
         <button type="button" id="c_copyPass">复制口令（自己保存）</button>
       </div>
-      <label for="c_outCode">请求码（对方粘贴到本页面的「我来填写密码」里）</label>
+      <label for="c_outCode">请求码<span class="opt"> · 对方粘贴到「我来填写密码」里</span></label>
       <textarea id="c_outCode" class="token" readonly></textarea>
-      <p class="muted" id="c_hint"></p>
+      <p class="hint" id="c_hint"></p>
     </div>
   </div>
 
@@ -157,11 +196,11 @@ body { padding: var(--s-5) 0 var(--s-8); }
   <div id="sec-fill" class="hide">
     <div class="card" id="reqPasteBox">
       <h1>我来填写密码</h1>
-      <p class="muted">请粘贴对方发来的<strong>请求链接或请求码</strong>，然后点击载入。</p>
+      <p class="lead">粘贴对方发来的请求链接或请求码。</p>
       <label for="reqPaste">请求链接 / 请求码</label>
       <textarea id="reqPaste" class="token" placeholder="粘贴 clr1.… 或整条链接"></textarea>
       <div class="btns"><button type="button" id="reqLoad" class="btn-dark">载入请求</button></div>
-      <p class="muted" id="reqPasteHint"></p>
+      <p class="hint" id="reqPasteHint"></p>
     </div>
 
     <div class="card hide" id="reqBox">
@@ -174,7 +213,7 @@ body { padding: var(--s-5) 0 var(--s-8); }
         <dt>公钥指纹</dt><dd class="plain" id="rFp">—</dd>
       </dl>
       <div class="banner banner--amber">
-        请确认请求方身份。<strong>公钥指纹</strong>可与对方口头/电话核对；不一致说明页面被替换，请立即停止填写。
+        请确认请求方身份。<strong>公钥指纹</strong>可与对方口头核对；不一致说明页面被替换，请立即停止填写。
       </div>
     </div>
 
@@ -182,22 +221,22 @@ body { padding: var(--s-5) 0 var(--s-8); }
       <h2>填写凭据</h2>
       <div id="fields"></div>
       <button class="btn-primary" id="f_submit" type="button">加密并生成回传链接</button>
-      <p class="muted" style="margin-top:var(--s-3)">本页面不发送任何网络请求（已通过 CSP 禁止）。你可以先断网再填写，加密照常工作。</p>
+      <p class="hint" style="text-align:center">全程不联网，可以先断网再填。</p>
     </div>
 
     <div class="card hide" id="f_result">
       <h2>已加密，请复制并发回给请求方</h2>
-      <p class="muted">内容是密文，只有持有口令的请求方能解开。<strong>请不要在聊天里直接发送账号或密码。</strong></p>
-      <label for="f_outLink">回传链接（对方点开并输入口令即可查看）</label>
+      <p class="lead">内容是密文，只有持有口令的请求方能解开。<strong>请不要在聊天里直接发送账号或密码。</strong></p>
+      <label for="f_outLink">回传链接<span class="opt"> · 对方点开并输入口令即可查看</span></label>
       <textarea id="f_outLink" class="token" readonly></textarea>
       <div class="btns btns--stack">
         <button type="button" id="f_copyLink" class="btn-dark">复制链接</button>
         <button type="button" id="f_copyCode">复制回传码</button>
         <button type="button" id="f_clear">清空并关闭</button>
       </div>
-      <label for="f_outCode">回传码（对方粘贴到本页面的「我要查看密码」里）</label>
+      <label for="f_outCode">回传码<span class="opt"> · 对方粘贴到「我要查看密码」里</span></label>
       <textarea id="f_outCode" class="token" readonly></textarea>
-      <p class="muted" id="f_hint"></p>
+      <p class="hint" id="f_hint"></p>
       <div class="banner banner--ok">发送后请提醒对方：<strong>用完即改密码</strong>。如条件允许，优先提供临时账号或只读账号。</div>
     </div>
   </div>
@@ -206,16 +245,16 @@ body { padding: var(--s-5) 0 var(--s-8); }
   <div id="sec-view" class="hide">
     <div class="card" id="v_pasteBox">
       <h1>我要查看密码</h1>
-      <p class="muted">粘贴对方发回的<strong>回传链接或回传码</strong>。</p>
+      <p class="lead">粘贴对方发回的回传链接或回传码。</p>
       <label for="v_paste">回传链接 / 回传码</label>
       <textarea id="v_paste" class="token" placeholder="粘贴 cl2.… 或整条链接"></textarea>
       <div class="btns"><button type="button" id="v_load" class="btn-dark">载入</button></div>
-      <p class="muted" id="v_pasteHint"></p>
+      <p class="hint" id="v_pasteHint"></p>
     </div>
 
     <div class="card hide" id="v_askBox">
       <h2>输入口令以解密</h2>
-      <p class="muted">这是你生成请求时自己设置的口令。</p>
+      <p class="lead">这是你生成请求时自己设的口令。</p>
       <label for="v_pass">口令</label>
       <div class="row">
         <input type="password" id="v_pass" autocomplete="off" spellcheck="false">
@@ -242,20 +281,20 @@ body { padding: var(--s-5) 0 var(--s-8); }
         <button type="button" id="v_copyPassword">复制密码</button>
         <button type="button" id="v_clear">清除并关闭</button>
       </div>
-      <p class="muted" id="v_hint"></p>
+      <p class="hint" id="v_hint"></p>
       <div class="banner banner--amber">请勿把明文粘贴到聊天记录里。用完请提醒对方改密码。</div>
     </div>
   </div>
 
-  <div class="card muted">
-    <h3 style="color:var(--ink)">这个页面做了什么</h3>
+  <details class="card how">
+    <summary>这个页面做了什么</summary>
     <ol>
-      <li>索取者设口令 → 页面生成一对密钥，<strong>私钥用口令加密</strong>后随链接发出，公钥明放；</li>
-      <li>填写者<strong>只用公钥</strong>加密，全程不需要知道口令；</li>
+      <li>你设口令 → 页面生成一对密钥，<strong>私钥用口令加密</strong>后随链接发出，公钥明放；</li>
+      <li>对方<strong>只用公钥</strong>加密，全程不需要知道口令；</li>
       <li>回传内容是密文，<strong>不含任何明文</strong>，也没有任何服务器参与；</li>
       <li>只有输入正确口令的人才能解开私钥、看到明文。</li>
     </ol>
-  </div>
+  </details>
 
 </div>
 
@@ -265,7 +304,7 @@ body { padding: var(--s-5) 0 var(--s-8); }
     <div class="banner banner--amber">
       <strong>口令会以明文保存在本机浏览器 7 天。</strong>任何能使用这台设备浏览器的人都可能看到它。
     </div>
-    <p class="muted">仅在自己的设备上勾选。公共电脑、共享电脑、他人设备请不要勾选；7 天后会自动清除。取消勾选也会立即清除。</p>
+    <p class="hint">仅在自己的设备上勾选。公共电脑、共享电脑、他人设备请不要勾选；7 天后自动清除，取消勾选也会立即清除。</p>
     <div class="btns">
       <button type="button" id="rememberCancel">取消</button>
       <button type="button" id="rememberConfirm" class="btn-primary">确认记住 7 天</button>

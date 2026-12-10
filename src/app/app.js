@@ -238,14 +238,7 @@
     if (/[^A-Za-z0-9\s]/.test(p)) kinds.push('特殊');
     const checks = [
       ['至少 8 位', p.length >= 8],
-      [
-        '数字 / 大写 / 小写 / 特殊中至少 2 类（当前 ' +
-          kinds.length +
-          '/4，已命中：' +
-          (kinds.join('、') || '无') +
-          '）',
-        kinds.length >= 2
-      ]
+      ['至少 2 类字符', kinds.length >= 2]
     ];
     const box = $('c_rules');
     box.textContent = '';
@@ -255,6 +248,7 @@
       d.textContent = (c[1] ? '✓ ' : '✗ ') + c[0];
       box.appendChild(d);
     });
+    return kinds;
   }
 
   function onPassInput() {
@@ -269,7 +263,7 @@
       hint.textContent = same ? '✓ 两次输入一致' : '✗ 两次输入不一致';
       hint.style.color = same ? 'var(--ok)' : 'var(--err)';
     }
-    renderRules(p);
+    const kinds = renderRules(p);
     if (!p) {
       $('c_strength').textContent = '尚未输入口令';
       $('c_bar').style.width = '0';
@@ -278,11 +272,12 @@
     const s = Core.passphraseStrength(p);
     const v = Core.validatePassphrase(p);
     $('c_strength').textContent =
-      '强度：' +
+      '强度 ' +
       s.level +
       '（约 ' +
       s.bits +
-      ' bit）' +
+      ' bit）· 已命中 ' +
+      (kinds.join('、') || '无') +
       (v.ok ? '' : ' · 尚未满足全部规则') +
       (s.bits < 55 ? ' · 偏弱，建议 12 位以上或点「随机生成」' : '');
     $('c_bar').style.width = Math.min(100, Math.round(s.bits / 1.1)) + '%';
@@ -295,7 +290,7 @@
     $('c_pass').value = p;
     $('c_pass2').value = p;
     onPassInput();
-    $('c_strength').textContent = '已生成 16 位随机口令（四类字符各至少一个），请务必复制保存。';
+    $('c_strength').textContent = '已生成 16 位随机口令，请务必复制保存。';
     saveRememberedPass(p);
   };
 
@@ -399,10 +394,10 @@
   /* -------------------------------------------------------- ② 填写凭据 */
 
   const DEFS = {
-    system: { label: '系统 / 网址（可选）', type: 'text', required: false, ph: '例如：https://admin.example.com' },
+    system: { label: '系统 / 网址', opt: '可选', type: 'text', required: false, ph: '例如：https://admin.example.com' },
     account: { label: '账号', type: 'text', required: true, ph: '输入登录账号或邮箱' },
     password: { label: '密码', type: 'password', required: true, confirm: true, ph: '' },
-    note: { label: '备注（可选）', type: 'textarea', required: false, ph: '' }
+    note: { label: '备注', opt: '可选', type: 'textarea', required: false, ph: '' }
   };
 
   function buildForm(fieldNames) {
@@ -419,6 +414,12 @@
       if (!d) return;
       const label = document.createElement('label');
       label.textContent = d.label + (d.required ? ' *' : '');
+      if (d.opt) {
+        const o = document.createElement('span');
+        o.className = 'opt';
+        o.textContent = ' · ' + d.opt;
+        label.appendChild(o);
+      }
       box.appendChild(label);
       if (d.type === 'textarea') {
         const ta = document.createElement('textarea');
