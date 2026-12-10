@@ -167,6 +167,10 @@ function makeZip(entries) {
 /**
  * 打包运行时并发布到 site/vial-mcp.zip。
  * 目录结构与仓库一致，解压后直接 `node mcp/vial-mcp-server.mjs` 即可。
+ *
+ * 换行符统一成 LF：仓库里存的是 LF（Windows 上 core.autocrlf 会把工作区
+ * 检出成 CRLF）。若直接读工作区文件，Windows 打的 zip 会比 Linux 上大几百字节，
+ * 导致 CI 的「产物与源码一致」校验在 Linux 上失败。
  */
 export function publishRuntime(outFile = path.join(ROOT, 'site/vial-mcp.zip')) {
   const entries = [];
@@ -174,7 +178,7 @@ export function publishRuntime(outFile = path.join(ROOT, 'site/vial-mcp.zip')) {
   for (const rel of RUNTIME_FILES) {
     const src = path.join(ROOT, rel);
     if (!fs.existsSync(src)) throw new Error(`运行时缺少文件：${rel}`);
-    const data = fs.readFileSync(src);
+    const data = Buffer.from(fs.readFileSync(src, 'utf8').replace(/\r\n/g, '\n'), 'utf8');
     bytes += data.length;
     entries.push({ name: `vial-mcp/${rel.split(path.sep).join('/')}`, data });
   }
