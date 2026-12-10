@@ -473,11 +473,11 @@
   }
   $('c_pass').oninput = onPassInput;
   $('c_gen').onclick = function () {
-    var p = Core.generatePassphrase(16);
+    var p = Core.generatePassphrase();
     $('c_pass').value = p;
     $('c_pass2').value = p;
     onPassInput();
-    $('c_strength').textContent = '已生成 16 位随机口令，请务必复制保存（见下方按钮）。';
+    $('c_strength').textContent = '已生成 8 位随机口令（数字 / 大写 / 小写 / 特殊中随机 2 类），请复制保存。';
   };
   $('c_show').onclick = function () {
     var isPwd = $('c_pass').type === 'password';

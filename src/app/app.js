@@ -18,6 +18,65 @@
   const state = { mode: 'create', cfg: null, req: null, token: null, v1: false, lastPayload: null };
   let inputs = {};
 
+  /* ------------------------------------------------------------ 本机记忆 */
+
+  const REMEMBER_KEY = 'vial.rememberPass';
+  const REMEMBER_MS = 7 * 24 * 60 * 60 * 1000;
+  let rememberConfirmed = false;
+
+  function lsGet(key) {
+    try { return localStorage.getItem(key); } catch (e) { return null; }
+  }
+  function lsSet(key, value) {
+    try { localStorage.setItem(key, value); } catch (e) {}
+  }
+  function lsRemove(key) {
+    try { localStorage.removeItem(key); } catch (e) {}
+  }
+
+  // 用途 / 称呼 / 给对方的话：本机自动记忆，刷新后回填
+  function restoreFormMemory() {
+    ['label', 'requester', 'note'].forEach((name) => {
+      const el = $('c_' + name);
+      const saved = lsGet('vial.form.' + name);
+      if (saved !== null) el.value = saved;
+      el.addEventListener('input', () => lsSet('vial.form.' + name, el.value));
+    });
+  }
+
+  function saveRememberedPass(pass) {
+    if (!rememberConfirmed || !$('c_remember').checked || !pass) return;
+    lsSet(REMEMBER_KEY, JSON.stringify({ pass: pass, exp: Date.now() + REMEMBER_MS }));
+  }
+
+  function clearRememberedPass() {
+    lsRemove(REMEMBER_KEY);
+  }
+
+  function loadRememberedPass() {
+    const raw = lsGet(REMEMBER_KEY);
+    if (!raw) return;
+    try {
+      const saved = JSON.parse(raw);
+      if (!saved || typeof saved.pass !== 'string' || !Number.isFinite(saved.exp)) {
+        clearRememberedPass();
+        return;
+      }
+      if (Date.now() > Number(saved.exp)) {
+        clearRememberedPass();
+        return;
+      }
+      $('c_pass').value = saved.pass;
+      $('c_pass2').value = saved.pass;
+      $('c_remember').checked = true;
+      rememberConfirmed = true;
+      onPassInput();
+      $('c_strength').textContent = '已从本机恢复口令（7 天内有效），请在自己的设备上使用。';
+    } catch (e) {
+      clearRememberedPass();
+    }
+  }
+
   /* ------------------------------------------------------------ 环境诊断 */
 
   // 脚本一旦跑起来就撤掉「脚本没运行」的静态提示
@@ -230,11 +289,12 @@
   $('c_pass2').oninput = onPassInput;
 
   $('c_gen').onclick = () => {
-    const p = Core.generatePassphrase(16);
+    const p = Core.generatePassphrase();
     $('c_pass').value = p;
     $('c_pass2').value = p;
     onPassInput();
-    $('c_strength').textContent = '已生成 16 位随机口令，请务必复制保存（见下方按钮）。';
+    $('c_strength').textContent = '已生成 8 位随机口令（数字 / 大写 / 小写 / 特殊中随机 2 类），请复制保存。';
+    saveRememberedPass(p);
   };
 
   $('c_show').onclick = () => {
@@ -244,7 +304,23 @@
     $('c_show').textContent = isPwd ? '隐藏' : '显示';
   };
 
-  $('c_base').value = currentBase();
+  $('c_remember').onchange = () => {
+    if ($('c_remember').checked) {
+      show('rememberModal');
+    } else {
+      rememberConfirmed = false;
+      clearRememberedPass();
+    }
+  };
+  $('rememberCancel').onclick = () => {
+    $('c_remember').checked = false;
+    hide('rememberModal');
+  };
+  $('rememberConfirm').onclick = () => {
+    rememberConfirmed = true;
+    hide('rememberModal');
+    saveRememberedPass($('c_pass').value);
+  };
 
   $('c_create').onclick = async () => {
     if (cryptoGuard()) return;
@@ -286,13 +362,14 @@
         fields: DEFAULT_FIELDS
       });
       const code = Core.encodeRequest(req);
-      const base = ($('c_base').value.trim() || '').replace(/#.*$/, '');
+      const base = currentBase();
       const link = base ? base + '#r=' + code : '';
-      $('c_outLink').value = link || '（未填写页面地址，无法生成可点击链接——请把本页面文件连同下方请求码一起发给对方）';
+      $('c_outLink').value = link || '（当前是本地文件打开，无法生成可点击链接——请复制下方请求码发给对方）';
       $('c_outCode').value = code;
       $('c_hint').textContent = link
         ? '把「请求链接」发给对方即可。'
         : '请把本页面文件和「请求码」一起发给对方，对方打开后粘贴请求码。';
+      saveRememberedPass(pass);
       show('c_result');
       try {
         $('c_result').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -645,6 +722,9 @@
     fatal('页面文件不完整（缺少加密核心），请向对方索取完整文件。');
     return;
   }
+
+  restoreFormMemory();
+  loadRememberedPass();
 
   let cfg = null;
   try {

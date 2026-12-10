@@ -423,11 +423,10 @@
       return { bits, level };
     },
 
-    /** 生成随机强口令（保证四类字符各至少一个） */
+    /** 生成 8 位随机口令：从数字 / 大写 / 小写 / 特殊中随机选 2 类，且两类各至少一个 */
     generatePassphrase(len) {
-      const n = Math.max(12, len || 16);
+      const n = Math.max(8, len || 8);
       const sets = ['abcdefghijkmnopqrstuvwxyz', 'ABCDEFGHJKLMNPQRSTUVWXYZ', '23456789', '!@#$%^&*-_=+?'];
-      const pool = sets.join('');
       const pick = (set) => {
         const limit = Math.floor(256 / set.length) * set.length;
         let b;
@@ -436,13 +435,18 @@
         } while (b >= limit);
         return set[b % set.length];
       };
-      const chars = sets.map(pick);
+      const shuffle = (arr) => {
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = C._rand(1)[0] % (i + 1);
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+      };
+      const picked = shuffle(sets.slice()).slice(0, 2);
+      const pool = picked.join('');
+      const chars = [pick(picked[0]), pick(picked[1])];
       while (chars.length < n) chars.push(pick(pool));
-      for (let i = chars.length - 1; i > 0; i--) {
-        const j = C._rand(1)[0] % (i + 1);
-        [chars[i], chars[j]] = [chars[j], chars[i]];
-      }
-      return chars.join('');
+      return shuffle(chars).join('');
     },
 
     /* ---------------------------------------------------------------- 工具 */

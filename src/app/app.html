@@ -14,9 +14,31 @@ body { padding: var(--s-5) 0 var(--s-8); }
 .brand svg { width: 28px; height: 28px; flex: none; }
 .plain { font-family: var(--font-mono); font-size: var(--t-sm); word-break: break-all; }
 .token { width: 100%; min-height: 92px; font-family: var(--font-mono); font-size: 16px; line-height: 1.5; }
+.checkline { display: flex; align-items: center; gap: var(--s-1); margin: var(--s-3) 0 0; }
+.checkline input {
+  appearance: none; -webkit-appearance: none;
+  width: 44px; height: 44px; margin: 0; padding: 0; flex: none;
+  font-size: 16px; border: 0; background: transparent; cursor: pointer;
+}
+.checkline input::before {
+  content: ''; display: block; width: 22px; height: 22px; margin: 11px;
+  border: 1px solid var(--border); border-radius: 5px; background: var(--card);
+}
+.checkline input:checked::before {
+  content: '✓'; background: var(--amber); border-color: var(--amber); color: var(--amber-ink);
+  font-size: 16px; line-height: 22px; text-align: center; font-weight: 600;
+}
+.checkline label { margin: 0; line-height: 1.45; cursor: pointer; }
+.checkline small { display: block; color: var(--muted); margin-top: 2px; }
+.modal { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: var(--s-4); background: rgba(11, 15, 35, .56); }
+.modal__card { width: min(100%, 460px); margin: 0; }
+.modal .btn-primary { width: auto; margin-top: 0; }
+.modal .btns { justify-content: flex-end; }
 @media (max-width: 640px) {
   body { padding: var(--s-4) 0 var(--s-7); }
   .topbar { margin-bottom: var(--s-4); }
+  .modal .btns { flex-direction: column-reverse; }
+  .modal .btns button { width: 100%; }
 }
 </style>
 </head>
@@ -92,6 +114,11 @@ body { padding: var(--s-5) 0 var(--s-8); }
       <input type="password" id="c_pass2" autocomplete="off" spellcheck="false" placeholder="请再次输入上方口令">
       <p class="muted" id="c_matchHint" aria-live="polite"></p>
 
+      <div class="checkline">
+        <input type="checkbox" id="c_remember">
+        <label for="c_remember">记住口令 7 天<small>仅保存在本机浏览器；公共电脑或他人设备请勿勾选。</small></label>
+      </div>
+
       <label for="c_label">用途 *（会显示给对方）</label>
       <input type="text" id="c_label" placeholder="例如：排查订单同步异常，需要登录后台">
 
@@ -103,10 +130,6 @@ body { padding: var(--s-5) 0 var(--s-8); }
 
       <label for="c_ttl">有效期（分钟）</label>
       <input type="number" id="c_ttl" value="60" min="1" max="43200">
-
-      <label for="c_base">页面地址（可选）</label>
-      <input type="text" id="c_base" placeholder="把本页面部署到 https 后的地址；留空则只分享请求码">
-      <p class="muted">留空时无法生成可点击链接，你需要把<strong>本页面文件</strong>和<strong>请求码</strong>一起发给对方。</p>
 
       <button class="btn-primary" id="c_create" type="button">生成索取链接</button>
     </div>
@@ -231,6 +254,20 @@ body { padding: var(--s-5) 0 var(--s-8); }
     </ol>
   </div>
 
+</div>
+
+<div class="modal hide" id="rememberModal" role="dialog" aria-modal="true" aria-labelledby="rememberTitle">
+  <div class="card modal__card">
+    <h2 id="rememberTitle">确认在本机记住口令？</h2>
+    <div class="banner banner--amber">
+      <strong>口令会以明文保存在本机浏览器 7 天。</strong>任何能使用这台设备浏览器的人都可能看到它。
+    </div>
+    <p class="muted">仅在自己的设备上勾选。公共电脑、共享电脑、他人设备请不要勾选；7 天后会自动清除。取消勾选也会立即清除。</p>
+    <div class="btns">
+      <button type="button" id="rememberCancel">取消</button>
+      <button type="button" id="rememberConfirm" class="btn-primary">确认记住 7 天</button>
+    </div>
+  </div>
 </div>
 
 <script id="vial-config" type="application/json">null</script>

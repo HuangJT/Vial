@@ -342,8 +342,73 @@ ok(/不一致/.test(mismatch), '二次口令输入后实时提示一致性');
 
 await page.cdp('Emulation.clearDeviceMetricsOverride');
 
-/* 8. 运行时健康 */
-console.log('\n■ 8. 运行时健康');
+/* 8. 本机记忆 / 记住口令 / 自动链接 / 随机口令 */
+console.log('\n■ 8. 本机记忆与随机口令');
+await page.goto(BASE);
+await page.evaluate(() => localStorage.clear());
+await page.reload();
+await page.waitForSelector('#c_pass');
+const hasBaseField = await page.evaluate(() => !!document.getElementById('c_base'));
+ok(!hasBaseField, '页面地址输入框已移除');
+
+await page.fill('#c_label', '记忆测试用途');
+await page.fill('#c_requester', '李四');
+await page.fill('#c_note', '记忆测试说明');
+await page.waitForTimeout(150);
+await page.reload();
+await page.waitForSelector('#c_label');
+const mem = await page.evaluate(() => ({
+  label: document.getElementById('c_label').value,
+  requester: document.getElementById('c_requester').value,
+  note: document.getElementById('c_note').value
+}));
+ok(mem.label === '记忆测试用途' && mem.requester === '李四' && mem.note === '记忆测试说明', '用途 / 称呼 / 给对方的话自动回填');
+
+await page.click('#c_gen');
+const gen = await page.evaluate(() => {
+  const p = document.getElementById('c_pass').value;
+  const kinds = [/[0-9]/, /[a-z]/, /[A-Z]/, /[^A-Za-z0-9\s]/].filter((r) => r.test(p)).length;
+  return { pass: p, len: p.length, kinds: kinds, strength: document.getElementById('c_strength').textContent };
+});
+ok(gen.len === 8 && gen.kinds === 2, `随机生成 8 位两类字符（${gen.pass}，${gen.kinds} 类）`);
+ok(/8 位随机口令/.test(gen.strength), '随机生成文案同步为 8 位');
+
+await page.click('#c_remember');
+const modalOn = await page.evaluate(() => !document.getElementById('rememberModal').classList.contains('hide'));
+ok(modalOn, '勾选记住口令弹出同风格确认框');
+await page.click('#rememberCancel');
+const cancelled = await page.evaluate(() => ({
+  checked: document.getElementById('c_remember').checked,
+  hidden: document.getElementById('rememberModal').classList.contains('hide'),
+  stored: localStorage.getItem('vial.rememberPass')
+}));
+ok(!cancelled.checked && cancelled.hidden && !cancelled.stored, '取消后不保存口令');
+
+await page.click('#c_remember');
+await page.click('#rememberConfirm');
+const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('vial.rememberPass') || 'null'));
+ok(!!stored && stored.pass === gen.pass && stored.exp - Date.now() > 6.9 * 86400000, '确认后口令明文存入本机并设 7 天过期');
+
+await page.reload();
+await page.waitForSelector('#c_pass');
+const restored = await page.evaluate(() => ({
+  pass: document.getElementById('c_pass').value,
+  pass2: document.getElementById('c_pass2').value,
+  checked: document.getElementById('c_remember').checked,
+  strength: document.getElementById('c_strength').textContent
+}));
+ok(restored.pass === gen.pass && restored.pass2 === gen.pass && restored.checked, '刷新后自动回填已记住的口令');
+ok(/已从本机恢复口令/.test(restored.strength), '恢复口令时给出本机设备提示');
+
+await page.click('#c_create');
+await page.waitForTimeout(2200);
+const autoLink = await page.evaluate(() => document.getElementById('c_outLink').value);
+ok(autoLink.startsWith(BASE + '#r='), '移除页面地址后仍自动生成当前页面请求链接');
+
+await page.evaluate(() => localStorage.clear());
+
+/* 9. 运行时健康 */
+console.log('\n■ 9. 运行时健康');
 const errs = await page.events().catch(() => []);
 const exceptions = (errs || []).filter((e) => e.type === 'exception' || e.method === 'Runtime.exceptionThrown');
 ok(exceptions.length === 0, '无未捕获异常' + (exceptions.length ? ' → ' + JSON.stringify(exceptions[0]).slice(0, 120) : ''));
