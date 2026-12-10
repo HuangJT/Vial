@@ -176,6 +176,18 @@
       let ok = false;
       const target = sourceId ? $(sourceId) : null;
       let temp = null;
+      // 复制内容与文本框内容不一致时（如链接前加了说明），临时把文本框换成要复制的
+      // 全文，这样「选中 + Ctrl/⌘+C」这条兜底路径拿到的也是完整内容。
+      let restore = null;
+      if (target && target.value !== text) {
+        const raw = target.value;
+        target.value = text;
+        restore = () => {
+          target.value = raw;
+          target.removeEventListener('blur', restore);
+        };
+        target.addEventListener('blur', restore);
+      }
       if (target) {
         target.focus();
         try {
@@ -196,6 +208,8 @@
         ok = false;
       }
       if (temp) document.body.removeChild(temp);
+      // 复制成功就立刻还原；失败则保留选中态，等用户按完 Ctrl/⌘+C、焦点移走时再还原
+      if (ok && restore) restore();
       if (ok) hint.textContent = okMsg;
       else if (target) hint.textContent = '当前环境限制自动复制，已为您选中上面的文本框，请按 Ctrl / ⌘ + C 复制。';
       else hint.textContent = '当前环境限制自动复制，请手动选中页面上的对应文本后按 Ctrl / ⌘ + C 复制。';
@@ -379,13 +393,25 @@
     }
   };
 
+  /**
+   * 复制请求链接时在链接前加一句说明。链接本身约 580 字符，粘贴到群里时
+   * 没有任何上下文，对方不知道该点开做什么；加一句极短说明即可。
+   *
+   * 「填完把回传码复制发回给我」这句不能省：页面确实没有后端（CSP
+   * connect-src 'none'、零网络请求），但小白填完点「加密」后很容易以为
+   * 「提交成功了」就直接关掉页面，结果请求方什么都收不到。
+   *
+   * 文案放在链接之前、用空格隔开，粘贴后是「一句话 + 链接」的自然排版。
+   */
+  const SHARE_NOTE = '请打开这个链接，填一下账号密码，填完把回传码复制发回给我：';
+
   $('c_copyLink').onclick = () => {
     const v = $('c_outLink').value;
     if (v.indexOf('http') !== 0) {
       $('c_hint').textContent = '没有可复制的链接，请改用「复制请求码」。';
       return;
     }
-    copyText(v, 'c_hint', '✅ 已复制请求链接。', 'c_outLink');
+    copyText(SHARE_NOTE + ' ' + v, 'c_hint', '✅ 已复制请求链接（含说明），可直接粘贴到群里。', 'c_outLink');
   };
   $('c_copyCode').onclick = () => copyText($('c_outCode').value, 'c_hint', '✅ 已复制请求码。', 'c_outCode');
   $('c_copyPass').onclick = () =>
