@@ -278,14 +278,17 @@ body { padding: var(--s-5) 0 var(--s-8); }
   <div class="topbar">
     <div class="brand">
       <svg viewBox="0 0 64 64" role="img" aria-hidden="true">
-        <g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M26 15 V21 Q26 26 21 28 Q14 31 14 38 V52 Q14 58 20 58 H44 Q50 58 50 52 V38 Q50 31 43 28 Q38 26 38 21 V15"/>
-          <path d="M22 15 H42"/>
-          <circle cx="32" cy="38" r="5.5"/>
-          <path d="M29.5 42.5 H34.5 L36 52 H28 Z"/>
+        <g fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M25 14V21C25 26 17 28 15 35V51Q15 58 22 58H42Q49 58 49 51V35C47 28 39 26 39 21V14"/>
+          <path d="M23 14H41"/>
+          <g transform="rotate(-8 32 40)">
+            <path d="M21 33Q21 31 23 31H35L44 40V48Q44 50 42 50H23Q21 50 21 48Z" fill="#FFFFFF"/>
+            <path d="M35 31V40H44"/>
+            <path d="M26 38H37M26 43H34" stroke-width="2.4"/>
+            <circle cx="38" cy="46" r="2.6" fill="#F5A524" stroke="none"/>
+          </g>
         </g>
-        <rect x="25" y="6" width="14" height="9" rx="2.5" fill="#F5A524"/>
-        <circle cx="43" cy="32" r="2.6" fill="#F5A524"/>
+        <rect x="24" y="5" width="16" height="9" rx="3" fill="#F5A524"/>
       </svg>
       <span>Vial 瓶中信</span>
     </div>
