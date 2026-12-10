@@ -226,15 +226,15 @@ details.how li { margin: 6px 0; }
 
     <div class="card hide" id="f_result">
       <h2>已加密，请复制并发回给请求方</h2>
-      <p class="lead">内容是密文，只有持有口令的请求方能解开。<strong>请不要在聊天里直接发送账号或密码。</strong></p>
-      <label for="f_outLink">回传链接<span class="opt"> · 对方点开并输入口令即可查看</span></label>
+      <p class="lead" id="f_resultLead">内容是密文，只有持有口令的请求方能解开。<strong>请不要在聊天里直接发送账号或密码。</strong></p>
+      <label for="f_outLink" id="f_outLinkLabel">回传链接<span class="opt"> · 对方点开并输入口令即可查看</span></label>
       <textarea id="f_outLink" class="token" readonly></textarea>
       <div class="btns btns--stack">
         <button type="button" id="f_copyLink" class="btn-dark">复制链接</button>
         <button type="button" id="f_copyCode">复制回传码</button>
         <button type="button" id="f_clear">清空并关闭</button>
       </div>
-      <label for="f_outCode">回传码<span class="opt"> · 对方粘贴到「我要查看密码」里</span></label>
+      <label for="f_outCode" id="f_outCodeLabel">回传码<span class="opt"> · 对方粘贴到「我要查看密码」里</span></label>
       <textarea id="f_outCode" class="token" readonly></textarea>
       <p class="hint" id="f_hint"></p>
       <div class="banner banner--ok">发送后请提醒对方：<strong>用完即改密码</strong>。如条件允许，优先提供临时账号或只读账号。</div>

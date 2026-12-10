@@ -63,10 +63,22 @@
 
   <section class="section" id="install">
     <h2>安装</h2>
-    <p class="sub">把 <code>vial</code> 注册为 MCP Server。路径请替换为你本机的实际位置。</p>
+    <p class="sub">需要 Node ≥ 18（零依赖，无需 npm install）。把仓库放到本机任意位置，路径替换成实际位置。</p>
 
     <div class="card">
-      <h3>WorkBuddy</h3>
+      <h3>1. 放置仓库</h3>
+      <p class="muted">假设放在 <code>~/vial</code>，则 MCP 入口是 <code>~/vial/mcp/vial-mcp-server.mjs</code>。下文配置里的 <code>/path/to/vial</code> 都指这个目录。</p>
+      <pre class="code">node --version          # 需 ≥ 18
+ls ~/vial/mcp/vial-mcp-server.mjs   # 确认文件在</pre>
+    </div>
+
+    <div class="card">
+      <h3>2. 注册 MCP Server</h3>
+      <p class="muted">选你用的客户端。配完<strong>重启客户端或新开一个回合</strong>，工具清单才会刷新。</p>
+      <pre class="code">node --version                       # 需 ≥ 18
+ls ~/vial-mcp/mcp/vial-mcp-server.mjs   # 确认文件在</pre>
+
+      <h4 class="cfg-h">WorkBuddy</h4>
       <p class="muted">写入 <code>~/.workbuddy/mcp.json</code> 的 <code>mcpServers</code>，然后在连接器管理页点「信任」。</p>
       <pre class="code" id="cfg-workbuddy">{
   "mcpServers": {
@@ -74,52 +86,81 @@
       "name": "vial",
       "transport": "stdio",
       "command": "node",
-      "args": ["/path/to/vial/mcp/vial-mcp-server.mjs"]
+      "args": ["/path/to/vial/mcp/vial-mcp-server.mjs"],
+      "env": {
+        "VIAL_PAGE_URL": "https://你的域名/app.html"
+      }
     }
   }
 }</pre>
       <div class="btns"><button type="button" data-copy-target="cfg-workbuddy">复制</button></div>
-    </div>
 
-    <div class="card">
-      <h3>Claude Code</h3>
-      <pre class="code" id="cfg-claude">claude mcp add vial -- node /path/to/vial/mcp/vial-mcp-server.mjs</pre>
+      <h4 class="cfg-h">Claude Code</h4>
+      <pre class="code" id="cfg-claude">claude mcp add vial --env VIAL_PAGE_URL=https://你的域名/app.html -- node /path/to/vial/mcp/vial-mcp-server.mjs</pre>
       <div class="btns"><button type="button" data-copy-target="cfg-claude">复制</button></div>
-    </div>
 
-    <div class="card">
-      <h3>Codex</h3>
+      <h4 class="cfg-h">Codex</h4>
       <pre class="code" id="cfg-codex">{
   "mcpServers": {
     "vial": {
       "command": "node",
-      "args": ["/path/to/vial/mcp/vial-mcp-server.mjs"]
+      "args": ["/path/to/vial/mcp/vial-mcp-server.mjs"],
+      "env": {
+        "VIAL_PAGE_URL": "https://你的域名/app.html"
+      }
     }
   }
 }</pre>
       <div class="btns"><button type="button" data-copy-target="cfg-codex">复制</button></div>
-    </div>
 
-    <div class="card">
-      <h3>Cursor</h3>
+      <h4 class="cfg-h">Cursor</h4>
       <p class="muted">写入 <code>~/.cursor/mcp.json</code>。</p>
       <pre class="code" id="cfg-cursor">{
   "mcpServers": {
     "vial": {
       "command": "node",
-      "args": ["/path/to/vial/mcp/vial-mcp-server.mjs"]
+      "args": ["/path/to/vial/mcp/vial-mcp-server.mjs"],
+      "env": {
+        "VIAL_PAGE_URL": "https://你的域名/app.html"
+      }
     }
   }
 }</pre>
       <div class="btns"><button type="button" data-copy-target="cfg-cursor">复制</button></div>
+
+      <div class="banner banner--amber">
+        <strong>VIAL_PAGE_URL 决定 Agent 发的是链接还是附件。</strong>
+        填上你部署的功能页地址，Agent 就能发一个用户点开即填的链接；不填则只能产出 HTML 附件。
+        部署方式：把 <code>site/app.html</code> 放到任意 https 静态空间。
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>3. 验证装好了</h3>
+      <p class="muted">重启客户端后，让 Agent 跑一句：</p>
+      <pre class="code" id="cfg-verify">列一下本机的凭据请求状态</pre>
+      <p class="muted">Agent 应该调用 <code>vial_status</code> 并回「本机还没有任何凭据请求」。看到这句话就说明工具已挂载。</p>
+      <p class="muted">若 Agent 说找不到工具：工具清单按回合生成，需<strong>新开一个回合</strong>；仍不行再看下方排错。</p>
+    </div>
+
+    <div class="card">
+      <h3>可选：Agent Skill</h3>
+      <p class="muted">
+        不想装 MCP 也可用 Skill：把 <code>~/vial/skill</code> 整个目录复制到客户端的 skills 目录
+        （WorkBuddy 为 <code>~/.workbuddy/skills/</code>，Claude Code 为 <code>~/.claude/skills/</code>），
+        Agent 会在需要登录凭据时自动启用它。
+      </p>
+      <p class="muted">Skill 与 MCP 能力重叠，装了 MCP 就不必再装 Skill。</p>
     </div>
   </section>
 
   <section class="section" id="usage">
     <h2>用法示例</h2>
+    <p class="sub">装好后不用主动提工具名——Agent 判断需要登录凭据时会自己调用 <code>vial_request</code>。</p>
     <div class="card">
       <div class="chat">
-        <div class="chat__turn"><div class="chat__who">AI</div>我需要登录你的后台排查订单同步异常。请在这个链接里填写账号密码，填完把 cl1.… 令牌发给我，密码不会进入对话。</div>
+        <div class="chat__turn"><div class="chat__who">用户</div>帮我看下订单同步为什么异常，后台要登录</div>
+        <div class="chat__turn"><div class="chat__who">AI</div>我需要登录你的后台。请打开这个链接填账号密码，填完点「复制回传码」，把复制到的 <span class="mono">cl1.…</span> 发给我——密码不会进入对话。<br><span class="mono">https://你的域名/app.html#clreq=eyJ2Ijox…</span></div>
         <div class="chat__turn"><div class="chat__who">用户</div><span class="mono">cl1.abC123xYz.rO7TnP.qW2LmN9.vK4JhG8.sD3fB6xQ1zL</span></div>
         <div class="chat__turn"><div class="chat__who">AI</div>已收到。我用 <code>vial_use</code> 登录，明文只进入子进程，不写入对话。</div>
       </div>
@@ -155,6 +196,7 @@
 <script>
 (function () {
   'use strict';
+
   document.querySelectorAll('[data-copy-target]').forEach(function (btn) {
     btn.addEventListener('click', function () {
       var el = document.getElementById(btn.getAttribute('data-copy-target'));

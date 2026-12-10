@@ -463,6 +463,26 @@ console.log('\n■ 9. #clreq= 请求链接（v1 密钥模式）');
   ok(!!v1tok && v1tok.startsWith('cl1.'), `产出 cl1 令牌（${v1tok ? v1tok.length : 0} 字符）`);
   ok(!!v1tok && !v1tok.includes('clreq_customer') && !v1tok.includes('C1#req'), '令牌不含明文账号密码');
 
+  // v1 是密钥模式，没有口令也没有「我要查看密码」页：文案不能沿用 v2 的说法
+  const v1w = await page.evaluate(() => ({
+    text: document.getElementById('f_result').innerText.replace(/\s+/g, ' '),
+    lead: document.getElementById('f_resultLead').textContent,
+    codeLabel: document.getElementById('f_outCodeLabel').textContent
+  }));
+  ok(!/口令/.test(v1w.text), 'v1 回传区不再提到口令');
+  ok(!/我要查看密码/.test(v1w.text), 'v1 回传区不再提到「我要查看密码」');
+  ok(/粘贴到对话里/.test(v1w.codeLabel), 'v1 提示把回传码粘贴回对话');
+
+  // 本地文件 / 非 http 场景下没有可点击链接，不应留一个空输入框
+  const linkState = await page.evaluate(() => ({
+    labelHidden: document.getElementById('f_outLinkLabel').classList.contains('hide'),
+    boxHidden: document.getElementById('f_outLink').classList.contains('hide'),
+    btnHidden: document.getElementById('f_copyLink').classList.contains('hide')
+  }));
+  if (linkState.labelHidden) {
+    ok(linkState.boxHidden && linkState.btnHidden, '无链接时整块隐藏（标签 / 输入框 / 按钮）');
+  }
+
   // 损坏的 #clreq 链接应给出明确提示，而不是静默停在空白页
   await page.goto(`${BASE}#clreq=%%%broken%%%`);
   await page.waitForTimeout(400);

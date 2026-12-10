@@ -505,6 +505,25 @@
     loadRequestV2(t);
   };
 
+  /**
+   * 回传区的文案随模式切换。
+   * v2 口令模式：请求方用口令解开；v1 密钥模式没有口令，也没有「我要查看密码」页，
+   * 令牌是发回聊天里给 Agent 的——沿用 v2 文案会让用户困惑「我该把口令给谁」。
+   */
+  function applyResultWording() {
+    if (state.v1) {
+      $('f_resultLead').innerHTML =
+        '内容是密文，只有生成这个页面的那一方能解开。<strong>请不要在聊天里直接发送账号或密码。</strong>';
+      $('f_outLinkLabel').innerHTML = '回传链接<span class="opt"> · 对方点开即可查看</span>';
+      $('f_outCodeLabel').innerHTML = '回传码<span class="opt"> · 直接粘贴到对话里发回给请求方</span>';
+    } else {
+      $('f_resultLead').innerHTML =
+        '内容是密文，只有持有口令的请求方能解开。<strong>请不要在聊天里直接发送账号或密码。</strong>';
+      $('f_outLinkLabel').innerHTML = '回传链接<span class="opt"> · 对方点开并输入口令即可查看</span>';
+      $('f_outCodeLabel').innerHTML = '回传码<span class="opt"> · 对方粘贴到「我要查看密码」里</span>';
+    }
+  }
+
   $('f_submit').onclick = async () => {
     if (cryptoGuard()) return;
     if (!state.v1 && !state.req) {
@@ -555,13 +574,22 @@
           })
         : await Core.sealForRequest({ request: state.req, payload });
       const base = currentBase();
-      $('f_outLink').value = base ? base + '#c=' + token : '（当前是本地文件打开，无法生成可点击链接——请复制下方回传码）';
+      applyResultWording();
+      $('f_outLink').value = base ? base + '#c=' + token : '';
       $('f_outCode').value = token;
       hide('formBox');
       show('f_result');
       $('f_hint').textContent = '';
-      if (!base) hide('f_copyLink');
-      else show('f_copyLink');
+      // 本地文件打开时生成不了可点击链接：整块隐藏，避免留一个空输入框让人困惑
+      if (!base) {
+        hide('f_copyLink');
+        hide('f_outLink');
+        hide('f_outLinkLabel');
+      } else {
+        show('f_copyLink');
+        show('f_outLink');
+        show('f_outLinkLabel');
+      }
     } catch (e) {
       alert('加密失败：' + (e && e.message ? e.message : e));
     } finally {
@@ -691,6 +719,8 @@
   function resetAll() {
     ['f_result', 'v_box', 'v_askBox', 'reqBox', 'formBox'].forEach(hide);
     ['reqPasteBox', 'v_pasteBox'].forEach(show);
+    // 上一次提交若在本地文件模式下隐藏了回传链接，这里恢复，由下次提交重新决定
+    ['f_copyLink', 'f_outLink', 'f_outLinkLabel'].forEach(show);
     ['f_outLink', 'f_outCode', 'c_outLink', 'c_outCode', 'reqPaste', 'v_paste', 'v_pass'].forEach((id) => {
       $(id).value = '';
     });

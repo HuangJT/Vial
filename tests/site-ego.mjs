@@ -104,10 +104,28 @@ for (const [label, text] of [
   ['规则 03', '用完调用 vial_forget'],
   ['规则 04', '提醒对方改密码'],
   ['排错', '排错'],
-  ['页脚', '© 2026 Vial 瓶中信']
+  ['页脚', '© 2026 Vial 瓶中信'],
+  // 安装步骤必须可照做：前置条件、验证方法、链接 vs 附件的关键开关
+  ['Node 版本要求', 'Node ≥ 18'],
+  ['放置仓库', '放置仓库'],
+  ['验证安装', '验证装好了'],
+  ['重启提示', '新开一个回合'],
+  ['验证方法', 'vial_status'],
+  ['VIAL_PAGE_URL 说明', 'VIAL_PAGE_URL'],
+  ['Agent Skill 安装', 'Agent Skill']
 ]) {
   ok(mcp.includes(text), `${label}：${text}`);
 }
+
+// 四个客户端配置都必须带 VIAL_PAGE_URL，否则 Agent 只能发附件
+const cfgHasUrl = await page.evaluate(() =>
+  ['cfg-workbuddy', 'cfg-claude', 'cfg-codex', 'cfg-cursor'].map((id) => {
+    const el = document.getElementById(id);
+    return { id, has: !!el && el.textContent.includes('VIAL_PAGE_URL') };
+  })
+);
+cfgHasUrl.forEach((c) => ok(c.has, `${c.id} 配置含 VIAL_PAGE_URL`));
+
 
 /* 复制按钮 */
 console.log('\n■ 复制按钮');

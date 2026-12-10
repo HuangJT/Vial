@@ -16,9 +16,12 @@
  *   vial_forget   销毁某个请求的私钥
  *
  * 环境变量：
- *   VIAL_CLI      bin/vial.mjs 的路径（默认相对本文件定位）
- *   VIAL_KEY_DIR  私钥目录（传给 CLI 的 --key-dir）
- *   VIAL_NODE     node 可执行文件（默认 process.execPath）
+ *   VIAL_CLI       bin/vial.mjs 的路径（默认相对本文件定位）
+ *   VIAL_KEY_DIR   私钥目录（传给 CLI 的 --key-dir）
+ *   VIAL_NODE      node 可执行文件（默认 process.execPath）
+ *   VIAL_PAGE_URL  已托管的功能页地址。设置后 vial_request 默认用它生成
+ *                  可点击的请求链接，用户点开即可填写；未设置则只能产出
+ *                  HTML 文件附件。
  */
 import { spawn } from 'node:child_process';
 import path from 'node:path';
@@ -29,6 +32,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const CLI = process.env.VIAL_CLI || path.resolve(HERE, '..', 'bin', 'vial.mjs');
 const NODE = process.env.VIAL_NODE || process.execPath;
 const KEY_DIR = process.env.VIAL_KEY_DIR || '';
+const PAGE_URL = process.env.VIAL_PAGE_URL || '';
 
 const PROTOCOL_VERSION = '2025-06-18';
 
@@ -86,7 +90,9 @@ const TOOLS = [
     name: 'vial_request',
     description:
       '生成一次凭据请求。产出「只含公钥的加密页面」和本机私钥；把页面或链接发给用户，' +
-      '用户填完会得到一串 cl1.… 密文令牌发回。私钥永不离开本机。',
+      '用户填完会得到一串 cl1.… 密文令牌发回。私钥永不离开本机。' +
+      '**需要用户登录凭据时首选本工具**：当用户要登录后台、给账号密码、说「帮我登一下」' +
+      '「需要登录才能看」时，直接调用它生成链接，不要在对话里索要明文。',
     inputSchema: {
       type: 'object',
       properties: {
@@ -94,7 +100,10 @@ const TOOLS = [
         requester: { type: 'string', description: '请求方称呼，例如 AI 客户端名' },
         note: { type: 'string', description: '给用户的说明，建议写明用途与「用完请改密码」' },
         ttl_minutes: { type: 'number', description: '有效期（分钟），默认 60' },
-        page_url: { type: 'string', description: '已托管的页面地址；提供则生成可点击链接' },
+        page_url: {
+          type: 'string',
+          description: '已托管的功能页地址；提供则生成可点击链接。不填则用环境变量 VIAL_PAGE_URL'
+        },
         out_dir: { type: 'string', description: '页面输出目录，默认当前目录' }
       },
       required: ['label']
@@ -157,7 +166,9 @@ async function callTool(name, args = {}) {
       if (args.requester) a.push('--requester', String(args.requester));
       if (args.note) a.push('--note', String(args.note));
       if (args.ttl_minutes) a.push('--ttl', String(args.ttl_minutes));
-      if (args.page_url) a.push('--page-url', String(args.page_url));
+      // 显式传参优先，其次用 VIAL_PAGE_URL。两者都没有时只能产出 HTML 附件。
+      const pageUrl = args.page_url || PAGE_URL;
+      if (pageUrl) a.push('--page-url', String(pageUrl));
       if (args.out_dir) a.push('--out', String(args.out_dir));
       const r = await runCli(a);
       const j = parseJsonOrText(r);
@@ -172,10 +183,24 @@ async function callTool(name, args = {}) {
           `用途      : ${j.label}`,
           `有效期至  : ${j.expires_at}`,
           `公钥指纹  : ${j.fingerprint}`,
-          `加密页面  : ${j.page_path}`,
-          j.request_link ? `请求链接  : ${j.request_link}` : '请求链接  : （未提供 page_url，请直接发送上面的 HTML 文件）',
+          j.request_link
+            ? [
+                '',
+                '把这个链接原样发给用户（不要改写、不要截断）：',
+                j.request_link,
+                '',
+                '并告诉用户：「打开这个链接，填账号密码，点『复制回传码』，把复制到的 cl1.… 发回来给我。' +
+                  '不要在对话里直接发账号密码。」'
+              ].join('\n')
+            : [
+                `加密页面  : ${j.page_path}`,
+                '',
+                '⚠️ 没有生成可点击链接（未提供 page_url，也未设置 VIAL_PAGE_URL）。',
+                '   当前只能把上面的 HTML 文件作为附件发给用户。',
+                '   想要「发一个链接让用户点开」的效果，请把功能页部署到 https 静态空间后，',
+                '   在 MCP 配置里加 "env": { "VIAL_PAGE_URL": "https://你的域名/app.html" }。'
+              ].join('\n'),
           '',
-          '下一步：把页面/链接发给用户，并说明「填完把 cl1.… 令牌发回来，不要直接发账号密码」。',
           '收到令牌后优先用 vial_use（明文不进上下文）；用完调用 vial_forget。'
         ].join('\n')
       );

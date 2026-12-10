@@ -106,5 +106,41 @@ ok(!!m2 && (m2.result?.tools || []).length === 5, `tools/list 返回 ${m2 ? (m2.
 ok(!!m3 && /请求 ID/.test(m3.result?.content?.[0]?.text || ''), 'vial_request 生成请求');
 ok(!!m4 && /有效|已过期/.test(m4.result?.content?.[0]?.text || ''), 'vial_status 列出请求');
 
+// 未配置 VIAL_PAGE_URL 时必须明确说明「没有链接」并给出配置方法，
+// 不能让 Agent 以为发出去的链接可用。
+const noUrlText = m3?.result?.content?.[0]?.text || '';
+ok(/没有生成可点击链接/.test(noUrlText), '未配 page_url 时明确提示没有链接');
+ok(/VIAL_PAGE_URL/.test(noUrlText), '提示里给出 VIAL_PAGE_URL 配置方法');
+ok(!/#clreq=/.test(noUrlText), '未配 page_url 时不产出 #clreq 链接');
+
+// 设置 VIAL_PAGE_URL 后应默认生成可点击链接，并给出发给用户的话术
+const withUrl = await runMcp(
+  [
+    { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'probe', version: '1' } } },
+    { jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'vial_request', arguments: { label: 'URL 验证', requester: 'probe', out_dir: TMP } } }
+  ],
+  { VIAL_PAGE_URL: 'https://example.com/app.html' }
+);
+const urlText = withUrl.find((m) => m.id === 2)?.result?.content?.[0]?.text || '';
+ok(/https:\/\/example\.com\/app\.html#clreq=/.test(urlText), 'VIAL_PAGE_URL 生效，默认生成 #clreq 链接');
+ok(/复制回传码/.test(urlText), '给出用户可执行的下一步（复制回传码）');
+
+// 显式传 page_url 应优先于环境变量
+const explicit = await runMcp(
+  [
+    { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'probe', version: '1' } } },
+    {
+      jsonrpc: '2.0',
+      id: 2,
+      method: 'tools/call',
+      params: { name: 'vial_request', arguments: { label: '显式 URL', requester: 'probe', out_dir: TMP, page_url: 'https://explicit.example/app.html' } }
+    }
+  ],
+  { VIAL_PAGE_URL: 'https://env.example/app.html' }
+);
+const explicitText = explicit.find((m) => m.id === 2)?.result?.content?.[0]?.text || '';
+ok(/https:\/\/explicit\.example\/app\.html#clreq=/.test(explicitText), '显式 page_url 优先于环境变量');
+ok(!/env\.example/.test(explicitText), '环境变量未被误用');
+
 console.log(fail ? `\n❌ 共 ${fail} 项未通过` : '\n✅ 全部通过');
 process.exit(fail ? 1 : 0);
