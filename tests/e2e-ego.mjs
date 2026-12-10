@@ -137,6 +137,13 @@ await page.goto(`${BASE}#r=${code}`);
 await installAlertHook(page);
 await page.waitForSelector('#f_account', { timeout: 15000 });
 const meta = await page.evaluate(() => document.getElementById('rLabel').textContent + ' | ' + document.getElementById('rRequester').textContent);
+const fieldOrder = await page.evaluate(() =>
+  Array.from(document.querySelectorAll('#fields input, #fields textarea')).map((el) => el.id)
+);
+ok(
+  fieldOrder.join(',') === 'f_account,f_password,f_password_confirm,f_system,f_note',
+  `填写页字段顺序为账号→密码→再次输入→系统/网址→备注（${fieldOrder.join(' → ')}）`
+);
 await page.fill('#f_system', 'https://web.qinsilk.com/is/admin/');
 await page.fill('#f_account', 'demo_customer_a');
 await page.fill('#f_password', 'P@ssw0rd-测试-123');
