@@ -11,23 +11,30 @@
 <link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
+
+<!-- 瓶中信标记：导航与首页插画共用同一份定义，避免两处造型漂移。
+     viewBox 沿用 64×64 坐标系，插画里用 <use> 按需缩放定位。 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="vial-mark" viewBox="0 0 64 64">
+    <g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M26 18V22A9 6 0 0 0 17 28V52A4 4 0 0 0 21 56H43A4 4 0 0 0 47 52V28A9 6 0 0 0 38 22V18"/>
+      <path d="M23 18H41"/>
+      <g transform="rotate(-4 32 42)" stroke-width="3">
+        <path d="M24.5 36H34.5L39.5 41V48H24.5Z"/>
+        <path d="M34.5 36V41H39.5"/>
+        <path d="M27.5 40.5H33M27.5 44.5H31.5" stroke-width="2.5"/>
+        <circle cx="36" cy="44.5" r="2" fill="#F5A524" stroke="none"/>
+      </g>
+    </g>
+    <rect x="24" y="6" width="16" height="10" rx="3" fill="#F5A524"/>
+  </symbol>
+</svg>
+
 <div class="wrap wrap--wide">
 
   <nav class="site-nav">
     <a class="brand" href="./index.html">
-      <svg viewBox="0 0 64 64" role="img" aria-hidden="true">
-        <g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M26 18V22A9 6 0 0 0 17 28V52A4 4 0 0 0 21 56H43A4 4 0 0 0 47 52V28A9 6 0 0 0 38 22V18"/>
-          <path d="M23 18H41"/>
-          <g transform="rotate(-4 32 42)" stroke-width="3">
-            <path d="M24.5 36H34.5L39.5 41V48H24.5Z"/>
-            <path d="M34.5 36V41H39.5"/>
-            <path d="M27.5 40.5H33M27.5 44.5H31.5" stroke-width="2.5"/>
-            <circle cx="36" cy="44.5" r="2" fill="#F5A524" stroke="none"/>
-          </g>
-        </g>
-        <rect x="24" y="6" width="16" height="10" rx="3" fill="#F5A524"/>
-      </svg>
+      <svg viewBox="0 0 64 64" role="img" aria-hidden="true"><use href="#vial-mark"/></svg>
       <span>Vial 瓶中信</span>
     </a>
     <div class="nav-links">
@@ -52,17 +59,11 @@
       <svg viewBox="0 0 320 260" fill="none">
         <path d="M40 40h240a20 20 0 0 1 20 20v110a20 20 0 0 1-20 20H120l-44 34v-34H40a20 20 0 0 1-20-20V60a20 20 0 0 1 20-20z" stroke="#1B1F3B" stroke-width="4" stroke-linejoin="round"/>
         <path d="M66 88h88M66 112h56" stroke="#C7C9D1" stroke-width="6" stroke-linecap="round"/>
-        <g stroke="#1B1F3B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M204 86v8a18 12 0 0 0-18 12v40a8 8 0 0 0 8 8h32a8 8 0 0 0 8-8v-40a18 12 0 0 0-18-12v-8"/>
-          <path d="M198 86h36"/>
-          <g transform="rotate(-4 210 134)" stroke-width="3.5">
-            <path d="M199 124H216L224 132V144H199Z"/>
-            <path d="M216 124V132H224"/>
-            <path d="M204 131H213M204 138H210" stroke-width="3"/>
-            <circle cx="219" cy="138" r="3.5" fill="#F5A524" stroke="none"/>
-          </g>
+        <!-- 瓶子直接复用导航 logo 的定义（#vial-mark），不再单独画一遍。
+             缩放 1.6 使瓶身宽 48，与原插画里的瓶子等大；x/y 按瓶塞顶对齐到 (210, 70)。 -->
+        <g color="#1B1F3B">
+          <use href="#vial-mark" x="158.8" y="60.4" width="102.4" height="102.4"/>
         </g>
-        <rect x="194" y="70" width="32" height="16" rx="5" fill="#F5A524"/>
       </svg>
     </div>
   </header>

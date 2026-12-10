@@ -7,9 +7,12 @@
  * 本脚本：打开生成的内嵌配置页 → 填写 → 把 cl1 令牌写入 tmp-cli-e2e/token.txt
  */
 import http from 'node:http';
+import path from 'node:path';
 import fs from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
 
-const ROOT = require('node:path').resolve(require('node:path').dirname(require('node:url').fileURLToPath(require('node:url').pathToFileURL(__filename).href)), '..');
+// 相对本文件解析仓库根目录，避免写死绝对路径后测到旧副本
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const TMP = `${ROOT}/tmp-cli-e2e`;
 const PORT = 8797;
 
