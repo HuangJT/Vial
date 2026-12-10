@@ -311,6 +311,35 @@ for (const tab of ['create', 'fill', 'view']) {
   ok(a.smallInputs.length === 0, `${tab} 输入框 ≥16px` + (a.smallInputs.length ? ' → ' + a.smallInputs.slice(0, 3).join('; ') : ''));
   ok(a.wide.length === 0, `${tab} 无超宽元素` + (a.wide.length ? ' → ' + a.wide.slice(0, 3).join('; ') : ''));
 }
+
+// 口令行必须纵向：输入框占满，两个按钮依次整行；第二个口令框等宽且有提示
+await page.goto(BASE);
+await page.waitForSelector('#c_pass');
+const rows = await page.evaluate(() => {
+  const b = (id) => document.getElementById(id).getBoundingClientRect();
+  return {
+    passW: Math.round(b('c_pass').width),
+    pass2W: Math.round(b('c_pass2').width),
+    genW: Math.round(b('c_gen').width),
+    showW: Math.round(b('c_show').width),
+    passY: Math.round(b('c_pass').y),
+    genY: Math.round(b('c_gen').y),
+    showY: Math.round(b('c_show').y),
+    hint: document.getElementById('c_matchHint') ? document.getElementById('c_matchHint').textContent : null,
+    pass2Placeholder: document.getElementById('c_pass2').placeholder
+  };
+});
+ok(rows.passW >= 280 && Math.abs(rows.passW - rows.pass2W) <= 2, `两个口令框等宽且占满内容区（${rows.passW}px / ${rows.pass2W}px）`);
+ok(rows.genY > rows.passY && rows.showY > rows.genY, '移动端按钮纵向排列在口令框下方');
+ok(rows.genW >= 280 && rows.showW >= 280, `按钮整行可点（${rows.genW}px / ${rows.showW}px）`);
+ok(/请再次输入/.test(rows.pass2Placeholder || ''), '二次口令框有明确占位提示');
+
+await page.fill('#c_pass', 'Abcdefg1');
+await page.fill('#c_pass2', 'Abcdefg2');
+await page.waitForTimeout(100);
+const mismatch = await page.evaluate(() => document.getElementById('c_matchHint').textContent);
+ok(/不一致/.test(mismatch), '二次口令输入后实时提示一致性');
+
 await page.cdp('Emulation.clearDeviceMetricsOverride');
 
 /* 8. 运行时健康 */

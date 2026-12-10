@@ -103,6 +103,10 @@ body {
 }
 @media (max-width: 640px) {
   .card { padding: var(--s-5); }
+  /* 移动端输入行改为纵向：输入框独占一行，按钮依次整行排列 */
+  .row { flex-direction: column; align-items: stretch; }
+  .row > input, .row > textarea { width: 100%; min-width: 0; }
+  .row > button { width: 100%; }
 }
 
 /* 标题 */

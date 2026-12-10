@@ -198,6 +198,16 @@
 
   function onPassInput() {
     const p = $('c_pass').value;
+    const p2 = $('c_pass2').value;
+    const hint = $('c_matchHint');
+    if (!p2) {
+      hint.textContent = '';
+      hint.style.color = '';
+    } else {
+      const same = p2 === p;
+      hint.textContent = same ? '✓ 两次输入一致' : '✗ 两次输入不一致';
+      hint.style.color = same ? 'var(--ok)' : 'var(--err)';
+    }
     renderRules(p);
     if (!p) {
       $('c_strength').textContent = '尚未输入口令';
@@ -217,6 +227,7 @@
     $('c_bar').style.width = Math.min(100, Math.round(s.bits / 1.1)) + '%';
   }
   $('c_pass').oninput = onPassInput;
+  $('c_pass2').oninput = onPassInput;
 
   $('c_gen').onclick = () => {
     const p = Core.generatePassphrase(16);
