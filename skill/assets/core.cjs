@@ -176,7 +176,7 @@
       return new Uint8Array(await C._subtle().digest('SHA-256', u8));
     },
 
-    /** 公钥指纹：请求方与客户可口头核对，防止钓鱼页面替换公钥 */
+    /** 公钥指纹：参与 AAD 绑定与令牌校验（拦截跨请求重放），不展示给填写者 */
     async fingerprint(pubRaw) {
       return b64u(await C.sha256(pubRaw)).slice(0, 16);
     },

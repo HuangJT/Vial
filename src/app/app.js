@@ -469,7 +469,6 @@
     $('rRequester').textContent = req.requester || '（未填写）';
     $('rLabel').textContent = req.label || '（未填写）';
     $('rNote').textContent = req.note || '（无）';
-    $('rFp').textContent = req.fp || '—';
     const expired = Date.now() > Number(req.exp);
     $('rExp').textContent = new Date(Number(req.exp)).toLocaleString() + (expired ? '（已过期）' : '');
     show('reqBox');

@@ -445,13 +445,15 @@ console.log('\n■ 9. #clreq= 请求链接（v1 密钥模式）');
     label: document.getElementById('rLabel').textContent,
     requester: document.getElementById('rRequester').textContent,
     note: document.getElementById('rNote').textContent,
-    fp: document.getElementById('rFp').textContent,
+    // 指纹不再展示给填写者：索取方一侧本来也看不到自己的指纹，口头核对无法执行
+    noFp: !document.getElementById('rFp'),
+    noFpBanner: !/公钥指纹/.test(document.getElementById('reqBox').innerText),
     err: document.getElementById('errBox').textContent
   }));
   ok(cl.hashCleared, '读取后立刻抹掉地址栏 #clreq 片段');
   ok(cl.tabsHidden && cl.formVisible && cl.pasteHidden, '直接进入填写模式（隐藏 tabs 与粘贴框）');
   ok(cl.label === 'clreq 回归' && cl.requester === '张工' && cl.note === '仅查看日志', '显示用途 / 请求方 / 说明');
-  ok(cl.fp === 'TESTfp012345678', '显示公钥指纹');
+  ok(cl.noFp && cl.noFpBanner, '不展示公钥指纹与核对提示');
   ok(!cl.err, '无错误提示');
 
   // 填完应产出 cl1 令牌（v1 用接收方公钥加密）

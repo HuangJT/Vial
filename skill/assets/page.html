@@ -192,11 +192,7 @@
         <dt>用途</dt><dd id="rLabel">—</dd>
         <dt>说明</dt><dd id="rNote">—</dd>
         <dt>有效期至</dt><dd id="rExp">—</dd>
-        <dt>公钥指纹</dt><dd><code id="rFp">—</code></dd>
       </dl>
-      <div class="banner warn">
-        请确认请求方身份。<strong>公钥指纹</strong>可与对方口头/电话核对；不一致说明页面被替换，请立即停止填写。
-      </div>
     </div>
 
     <div class="card hide" id="formBox">
@@ -609,7 +605,6 @@
     $('rRequester').textContent = req.requester || '（未填写）';
     $('rLabel').textContent = req.label || '（未填写）';
     $('rNote').textContent = req.note || '（无）';
-    $('rFp').textContent = req.fp || '—';
     var expired = Date.now() > Number(req.exp);
     $('rExp').textContent = new Date(Number(req.exp)).toLocaleString() + (expired ? '（已过期）' : '');
     show('reqBox');
