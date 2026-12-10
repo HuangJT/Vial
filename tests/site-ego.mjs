@@ -166,6 +166,46 @@ const cmp = await page.evaluate(() => ({
   cards: getComputedStyle(document.querySelector('.cmp-cards')).display
 }));
 ok(cmp.table === 'none' && cmp.cards === 'block', `移动端对比区切换为堆叠卡片（表格 ${cmp.table} / 卡片 ${cmp.cards}）`);
+
+// 移动端文档表应切换为卡片，且「作用」列不再被挤成每行两三个字
+await page.goto(`${BASE}/mcp.html`);
+await page.waitForTimeout(300);
+const doc = await page.evaluate(() => {
+  const tables = [...document.querySelectorAll('.doc-table')];
+  return tables.map((t) => {
+    const firstRow = t.querySelectorAll('tbody tr')[0];
+    const actionTd = firstRow.children[1];
+    const fs = parseFloat(getComputedStyle(actionTd).fontSize);
+    const w = actionTd.getBoundingClientRect().width;
+    return {
+      table: getComputedStyle(t).display,
+      thead: getComputedStyle(t.querySelector('thead')).display,
+      rows: t.querySelectorAll('tbody tr').length,
+      // 作用列每行大约能放几个字
+      charsPerLine: Math.floor(w / fs),
+      // 卡片内不应残留表格的固定列宽
+      keyWidth: Math.round(firstRow.querySelector('.col-key').getBoundingClientRect().width),
+      contentWidth: Math.round(firstRow.getBoundingClientRect().width)
+    };
+  });
+});
+doc.forEach((d, i) => {
+  ok(d.table === 'block' && d.thead === 'none', `文档表 ${i + 1} 切换为卡片（表格 ${d.table} / 表头 ${d.thead}）`);
+  ok(d.charsPerLine >= 12, `文档表 ${i + 1}「作用」列每行 ≥12 字（实测约 ${d.charsPerLine} 字）`);
+  ok(d.keyWidth < d.contentWidth, `文档表 ${i + 1} 首列不再占用固定列宽（${d.keyWidth}px / 内容区 ${d.contentWidth}px）`);
+});
+
+// 桌面端必须仍是表格
+await page.cdp('Emulation.clearDeviceMetricsOverride');
+await page.goto(`${BASE}/mcp.html`);
+await page.waitForTimeout(300);
+const desk = await page.evaluate(() => {
+  const t = document.querySelector('.doc-table');
+  return { table: getComputedStyle(t).display, thead: getComputedStyle(t.querySelector('thead')).display };
+});
+ok(desk.table === 'table' && desk.thead === 'table-header-group', `桌面端仍为表格（表格 ${desk.table} / 表头 ${desk.thead}）`);
+
+
 await page.cdp('Emulation.clearDeviceMetricsOverride');
 
 server.close();
