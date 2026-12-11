@@ -145,6 +145,7 @@ vial/
 ├── site/           Website + app page + MCP setup docs (GitHub Pages source)
 ├── src/core/       Crypto core shared by browser and Node
 ├── src/app/        App page template and logic
+├── src/i18n/       i18n runtime and dictionaries (Chinese is the source text; en / ja are separate files)
 ├── bin/            CLI entry
 ├── mcp/            MCP server
 ├── skill/          Agent Skill form
@@ -155,27 +156,29 @@ vial/
 ## Development
 
 ```bash
-node scripts/build.mjs     # build site/app.html and site/vial-mcp.zip
-node tests/run.mjs         # all tests (e2e / site need ego-browser)
+node scripts/build.mjs     # build site/app.html, site/assets/i18n.js and site/vial-mcp.zip
+node tests/run.mjs         # all tests (e2e / site / i18n-e2e need ego-browser)
 node tests/run.mjs crypto  # crypto unit tests (zero deps)
+node tests/run.mjs i18n    # i18n static checks (zero deps)
 node tests/run.mjs cli     # CLI and MCP tests (zero deps)
 ```
 
-`site/app.html` and `site/vial-mcp.zip` are build artifacts committed to the repo. If you change `src/`, rebuild and commit the artifacts too — CI verifies they match the source.
+`site/app.html`, `site/assets/i18n.js` and `site/vial-mcp.zip` are build artifacts committed to the repo. If you change `src/`, rebuild and commit the artifacts too — CI verifies they match the source.
 
 ## Contributing
 
 PRs welcome. Before submitting:
 
-1. `node tests/run.mjs crypto` and `node tests/run.mjs cli` pass (both are dependency-free and run in CI)
+1. `node tests/run.mjs crypto`, `node tests/run.mjs i18n` and `node tests/run.mjs cli` pass (all three are dependency-free and run in CI)
 2. If you changed `src/` or `site/` sources, run `node scripts/build.mjs` and commit the artifacts
-3. For cryptographic changes, describe the threat-model impact in the PR
-4. Never commit real credentials, keys, or local absolute paths
+3. If you changed any UI text, add the matching entries to `src/i18n/en.json` and `src/i18n/ja.json` (`node tests/run.mjs i18n` tells you which ones are missing)
+4. For cryptographic changes, describe the threat-model impact in the PR
+5. Never commit real credentials, keys, or local absolute paths
 
 ```bash
 git checkout -b feat/your-change
 # ... make changes ...
-node tests/run.mjs crypto && node tests/run.mjs cli
+node tests/run.mjs crypto && node tests/run.mjs i18n && node tests/run.mjs cli
 git commit -m "feat: your change"
 git push origin feat/your-change
 ```

@@ -146,6 +146,7 @@ vial/
 ├── site/           官网 + 功能页 + MCP 安装说明（GitHub Pages 部署源）
 ├── src/core/       浏览器与 Node 共用的密码学核心
 ├── src/app/        功能页模板与逻辑
+├── src/i18n/       多语言运行时与词典（中文为原文，en / ja 各一份）
 ├── bin/            CLI 入口
 ├── mcp/            MCP server
 ├── skill/          Agent Skill 形态
@@ -156,27 +157,29 @@ vial/
 ## 开发
 
 ```bash
-node scripts/build.mjs     # 构建 site/app.html 与 site/vial-mcp.zip
-node tests/run.mjs         # 全部测试（e2e / site 需要 ego-browser）
+node scripts/build.mjs     # 构建 site/app.html、site/assets/i18n.js 与 site/vial-mcp.zip
+node tests/run.mjs         # 全部测试（e2e / site / i18n-e2e 需要 ego-browser）
 node tests/run.mjs crypto  # 密码学单元测试（零依赖）
+node tests/run.mjs i18n    # i18n 静态校验（零依赖）
 node tests/run.mjs cli     # CLI 与 MCP 测试（零依赖）
 ```
 
-`site/` 下的 `app.html` 与 `vial-mcp.zip` 是构建产物并已入库。改了 `src/` 需重新构建后一并提交，CI 会校验产物与源码一致。
+`site/` 下的 `app.html`、`assets/i18n.js` 与 `vial-mcp.zip` 是构建产物并已入库。改了 `src/` 需重新构建后一并提交，CI 会校验产物与源码一致。
 
 ## 贡献
 
 欢迎 PR。提交前请确认：
 
-1. `node tests/run.mjs crypto` 与 `node tests/run.mjs cli` 通过（这两个零依赖，CI 会跑）
+1. `node tests/run.mjs crypto`、`node tests/run.mjs i18n` 与 `node tests/run.mjs cli` 通过（这三个零依赖，CI 会跑）
 2. 改了 `src/` 或 `site/` 源码时执行 `node scripts/build.mjs`，把产物一并提交
-3. 涉及密码学时，在 PR 描述里说明威胁模型变化
-4. 不要提交任何真实凭据、密钥或本机绝对路径
+3. 改了界面文案时，`src/i18n/en.json` 与 `src/i18n/ja.json` 要同步补上对应条目（`node tests/run.mjs i18n` 会指出漏了哪条）
+4. 涉及密码学时，在 PR 描述里说明威胁模型变化
+5. 不要提交任何真实凭据、密钥或本机绝对路径
 
 ```bash
 git checkout -b feat/your-change
 # ... 改动 ...
-node tests/run.mjs crypto && node tests/run.mjs cli
+node tests/run.mjs crypto && node tests/run.mjs i18n && node tests/run.mjs cli
 git commit -m "feat: 你的改动"
 git push origin feat/your-change
 ```

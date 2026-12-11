@@ -12,8 +12,10 @@
     "build": "node scripts/build.mjs",
     "test": "node tests/run.mjs",
     "test:crypto": "node tests/run.mjs crypto",
+    "test:i18n": "node tests/run.mjs i18n",
     "test:e2e": "node tests/run.mjs e2e",
     "test:site": "node tests/run.mjs site",
+    "test:i18n-e2e": "node tests/run.mjs i18n-e2e",
     "test:cli": "node tests/run.mjs cli",
     "serve": "python -m http.server 8080 --bind 127.0.0.1 --directory site"
   },
